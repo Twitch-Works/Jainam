@@ -72,6 +72,7 @@ side each.
 | `pnpm db:reset` | Local only — drop data, re-run migrations + `seed.sql` |
 | `pnpm db:seed` | Upsert content tables from `apps/api/src/seed` (uses the service-role key) |
 | `pnpm db:bhajans` | Upload bhajan lyrics → `public.bhajans` and audio → the private `bhajans` Storage bucket, from repo-root `assets/bhajans.json` + `assets/audio/NN.mp3` |
+| `pnpm db:sadhana-audio` | Upload per-step sādhanā narration (`apps/api/src/seed/audio/<slug>-<NN>-<lang>.mp3`) → the private `sadhana` Storage bucket. Run `db:seed` first to write the `sadhana_guidance_translations.audio_path` mapping |
 | `pnpm db:types` | Regenerate `packages/shared/src/database.types.ts` from the DB |
 
 ## Environments
@@ -115,7 +116,8 @@ one file), and an empty `public/` (Vercel wants an output dir).
    `apps/mobile/.env` and rebuild.
 
 Migrations and seeds still run from a workstation against the hosted DB
-(`pnpm db:migrate` / `db:seed` / `db:bhajans`) — Vercel only runs the API.
+(`pnpm db:migrate` / `db:seed` / `db:bhajans` / `db:sadhana-audio`) — Vercel
+only runs the API.
 Note: `getGuruReply`'s provider fallbacks use a 30 s timeout each, so a fully
 failing chain can exceed the 60 s function limit — configure only the
 provider(s) you use.

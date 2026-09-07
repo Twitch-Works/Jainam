@@ -6,10 +6,12 @@ import { PracticeListItem } from "@/components/PracticeListItem";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { iconForKey } from "@/components/iconForKey";
 import { useSadhana } from "@/hooks/data";
+import { useLanguage } from "@/lib/language";
 import { spacing } from "@/theme";
 
 export default function SadhanaScreen() {
-  const { data, isLoading, error, refetch } = useSadhana();
+  const { lang } = useLanguage();
+  const { data, isLoading, error, refetch } = useSadhana(lang);
 
   return (
     <ScreenContainer>

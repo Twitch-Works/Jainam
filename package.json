@@ -18,6 +18,7 @@
     "db:reset": "supabase db reset",
     "db:seed": "pnpm --filter @jainam/shared build && pnpm --filter @jainam/api build && pnpm --filter @jainam/api db:seed",
     "db:bhajans": "pnpm --filter @jainam/shared build && pnpm --filter @jainam/api build && pnpm --filter @jainam/api db:bhajans",
+    "db:sadhana-audio": "pnpm --filter @jainam/shared build && pnpm --filter @jainam/api build && pnpm --filter @jainam/api db:sadhana-audio",
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
     "db:migrate": "bash scripts/db-migrate.sh"
   },

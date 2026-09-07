@@ -44,9 +44,18 @@ export const chatHistoryQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
+export const contentLangSchema = z.enum(["hi", "en"]);
+
+export const sadhanaQuerySchema = z.object({
+  lang: contentLangSchema.catch("hi"),
+});
+
 export const pratikramanStepsQuerySchema = z.object({
   type: pratikramanTypeIdSchema.default("devasi"),
   length: pratikramanLengthSchema.default("brief"),
+  // Which translation to serve; unknown/missing → default, and the API also
+  // falls back to English per-step when a row has no row for `lang`.
+  lang: contentLangSchema.catch("hi"),
 });
 
 export const practiceKindSchema = z.enum(["meditation", "pratikraman", "chant"]);

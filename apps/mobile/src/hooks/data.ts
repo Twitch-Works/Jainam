@@ -81,11 +81,13 @@ export function useRecordPractice() {
 }
 
 // ── Sadhana ────────────────────────────────────────────────────────────────
-export const useSadhana = () =>
+export const useSadhana = (lang: "hi" | "en") =>
   useQuery({
-    queryKey: ["sadhana"],
+    queryKey: ["sadhana", lang],
     queryFn: () =>
-      api.get<{ practices: SadhanaPractice[]; suggested: SadhanaPractice | null }>("/api/sadhana"),
+      api.get<{ practices: SadhanaPractice[]; suggested: SadhanaPractice | null }>(
+        `/api/sadhana?lang=${lang}`,
+      ),
   });
 
 export const useMeditationSounds = () =>
@@ -142,12 +144,16 @@ export const usePratikramanAvashyaka = () =>
     queryFn: () => api.get<{ avashyaka: Avashyaka[] }>("/api/pratikraman/avashyaka"),
   });
 
-export const usePratikramanSteps = (type: PratikramanTypeId, length: PratikramanLength) =>
+export const usePratikramanSteps = (
+  type: PratikramanTypeId,
+  length: PratikramanLength,
+  lang: "hi" | "en",
+) =>
   useQuery({
-    queryKey: ["pratikraman", "steps", type, length],
+    queryKey: ["pratikraman", "steps", type, length, lang],
     queryFn: () =>
       api.get<{ steps: PratikramanStep[] }>(
-        `/api/pratikraman/steps?type=${type}&length=${length}`,
+        `/api/pratikraman/steps?type=${type}&length=${length}&lang=${lang}`,
       ),
   });
 

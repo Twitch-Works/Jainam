@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "db:seed": "node dist/seed/run.js",
     "db:bhajans": "node dist/seed/bhajans.js",
+    "db:sadhana-audio": "node dist/seed/sadhana-audio.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },

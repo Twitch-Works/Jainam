@@ -6,10 +6,12 @@ import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { TimerSession } from "@/components/sadhana/TimerSession";
 import { JapaSession } from "@/components/sadhana/JapaSession";
 import { useRecordPractice, useSadhana } from "@/hooks/data";
+import { useLanguage } from "@/lib/language";
 
 export default function SadhanaSessionScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { data, isLoading, error, refetch } = useSadhana();
+  const { lang } = useLanguage();
+  const { data, isLoading, error, refetch } = useSadhana(lang);
   const record = useRecordPractice();
 
   const practice =

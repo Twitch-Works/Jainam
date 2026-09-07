@@ -9,6 +9,7 @@ import { Card } from "@/components/Card";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { PlayIcon, PauseIcon } from "@/components/icons";
 import { useBhajan } from "@/hooks/data";
+import { useSuspendAmbientOm } from "@/lib/ambientOm";
 import { colors, radius, spacing, type } from "@/theme";
 
 function mmss(sec: number) {
@@ -26,6 +27,8 @@ export default function BhajanDetailScreen() {
 
   const player = useAudioPlayer(data?.audioUrl ? { uri: data.audioUrl } : null);
   const status = useAudioPlayerStatus(player);
+  // Pause the app-wide ambient Oṃ while a bhajan is playing.
+  useSuspendAmbientOm(status.playing);
 
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true }).catch(() => {});

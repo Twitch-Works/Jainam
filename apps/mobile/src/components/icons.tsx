@@ -272,6 +272,26 @@ export function PauseIcon({ color = colors.goldDeep, ...props }: IconProps) {
   );
 }
 
+export function SoundIcon({
+  muted,
+  color = colors.goldDeep,
+  ...props
+}: IconProps & { muted?: boolean }) {
+  return (
+    <Glyph color={color} {...props}>
+      <Path d="M4 9v6h4l5 4V5L8 9H4Z" />
+      {muted ? (
+        <Line x1="3.5" y1="4" x2="20.5" y2="20" />
+      ) : (
+        <>
+          <Path d="M16.5 8.8a4.5 4.5 0 0 1 0 6.4" />
+          <Path d="M19.2 6a8 8 0 0 1 0 12" />
+        </>
+      )}
+    </Glyph>
+  );
+}
+
 export function BrahmacharyaIcon(props: IconProps) {
   // Self-restraint and purity — a seated figure within a guarding arc.
   return (

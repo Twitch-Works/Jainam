@@ -26,6 +26,11 @@ export type SadhanaGuidanceStep = {
   body: string;
   /** Relative share of the session duration (default 1 = equal split). */
   weight?: number;
+  /**
+   * Narration for this step in the requested language — a short-lived signed
+   * URL. `null` when no recording exists. Played once when the step begins.
+   */
+  audioUrl?: string | null;
 };
 
 export type SadhanaPractice = {
@@ -221,6 +226,14 @@ export type PratikramanType = {
   contentReady: boolean;
 };
 
+/** Content languages Pratikramaṇa / mantra text can be requested in. */
+export type ContentLang = "hi" | "en";
+
+/**
+ * A step already resolved to one language by the API (`?lang=`), with a fall
+ * back to English when a translation is missing. Text is stored normalised in
+ * `pratikraman_step_translations` — see the i18n migration.
+ */
 export type PratikramanStep = {
   id: string;
   phase: PratikramanPhase;

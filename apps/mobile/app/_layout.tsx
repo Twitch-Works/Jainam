@@ -6,6 +6,11 @@ import { View } from "react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useAppFonts } from "@/hooks/useAppFonts";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { useOnboarding } from "@/hooks/useOnboarding";
+import { AmbientOmProvider } from "@/lib/ambientOm";
+import { AmbientOmButton } from "@/components/AmbientOmButton";
+import { LanguageProvider } from "@/lib/language";
+import { LanguageButton } from "@/components/LanguageButton";
 import { queryClient } from "@/lib/query";
 import { colors } from "@/theme";
 
@@ -15,23 +20,30 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 
 function RootNavigator() {
   const { session, initializing } = useAuth();
+  const { hasSeenOnboarding } = useOnboarding();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (initializing) return;
-    const inAuthGroup = segments[0] === "(auth)";
-    if (!session && !inAuthGroup) {
+    if (initializing || hasSeenOnboarding === null) return;
+    const group = segments[0];
+    const inAuthGroup = group === "(auth)";
+    const inOnboarding = group === "onboarding";
+
+    if (session) {
+      if (inAuthGroup || inOnboarding) router.replace("/");
+    } else if (!hasSeenOnboarding && !inOnboarding && !inAuthGroup) {
+      router.replace("/onboarding");
+    } else if (hasSeenOnboarding && !inAuthGroup) {
       router.replace("/(auth)/sign-in");
-    } else if (session && inAuthGroup) {
-      router.replace("/");
     }
-  }, [session, initializing, segments, router]);
+  }, [session, initializing, hasSeenOnboarding, segments, router]);
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="(auth)" />
+      <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       <Stack.Screen name="ask-jainam" options={{ presentation: "card" }} />
       <Stack.Screen name="meditate" options={{ presentation: "card" }} />
       <Stack.Screen name="bhajans" options={{ presentation: "card" }} />
@@ -58,7 +70,13 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <RootNavigator />
+          <LanguageProvider>
+            <AmbientOmProvider>
+              <RootNavigator />
+              <AmbientOmButton />
+              <LanguageButton />
+            </AmbientOmProvider>
+          </LanguageProvider>
         </AuthProvider>
       </QueryClientProvider>
     </View>

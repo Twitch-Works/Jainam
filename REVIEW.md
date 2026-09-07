@@ -64,6 +64,19 @@ pratikramaṇa pothī:
   renunciation lengths).
 - [ ] **`sixAvashyaka` glosses** — the one-line descriptions shown on the
   overview screen.
+- [ ] **Hindi translations — machine-drafted, unverified.** The step player has
+  a language toggle (Hindi default — floating "हिं / EN" button). Content is
+  stored normalised: `pratikraman_steps` (language-agnostic) +
+  `pratikraman_step_translations` (one row per step × language), migration
+  `20260908000000`. `apps/api/src/seed/pratikraman-steps.ts` now carries an
+  **`en` and a `hi` block for every one of the 60 steps** — titles,
+  instructions, and the Devanāgarī recitations. **All 60 Hindi entries were
+  auto-translated and need a fluent Śvetāmbar practitioner to check** —
+  especially the sūtra names (e.g. is "खमासमण" / "अब्भुट्ठिओ" the form the
+  community expects?), the atichār descriptions (`c33`–`c44`), and the
+  Devanāgarī of the Logassa / Karemi Bhante openings (still partial —
+  "(केवल आरंभिक पंक्ति …)"). Adding a third language = insert rows for
+  `lang='gu'` etc.; no migration needed.
 
 ---
 
@@ -225,9 +238,32 @@ cue cards (Samayik / Khāyotsarga / Anupreksha), or a japa mala counter
   whether the full five-line mantra should be shown.
 - [ ] Practice titles, descriptions, durations (from PLAN.md) — confirm.
 - [ ] Spelling: `"Khayotsarga"` vs `"Kāyotsarga"` (see §10).
+- [ ] 🔴 **Hindi translations — machine-drafted, unverified.** Sādhanā content
+  is now normalised for N languages (migration `20260908010000`):
+  `sadhana_practices` / `sadhana_guidance` hold only the language-agnostic
+  shape; text lives in `sadhana_practice_translations` and
+  `sadhana_guidance_translations`, one row per (item × language).
+  `apps/api/src/seed/data.ts` carries an `en` + `hi` block for **all 6
+  practices and all 24 guidance cards** — every `hi` string was
+  auto-translated and needs a fluent reviewer (contemplative register,
+  Sanskrit/Prākṛt terms, the bhāvanā names). `GET /api/sadhana?lang=hi|en`
+  resolves per request with English fallback; Hindi is the app default.
 - [ ] The timer paces cue cards *evenly* across the duration; a
   practitioner-set pace (or explicit per-card timings) may be better.
-- [ ] Meditation / chant sessions have no audio, bells, or breath pacing yet.
+- [ ] 🔴 **Per-step narration audio — user-supplied, unverified.** 48 clips in
+  `apps/api/src/seed/audio/` (`<slug>-<NN>-<lang>.mp3`, one per guidance step
+  per language) covering Samayik / Khāyotsarga / Anupreksha / Anupreksha-5.
+  Uploaded to the private `sadhana` Storage bucket by `pnpm db:sadhana-audio`;
+  mapped through `sadhana_guidance_translations.audio_path` and served as a
+  signed URL by `/api/sadhana`. The recordings need a listen-through for
+  accuracy, pronunciation (esp. Prākṛt/Sanskrit), and that each clip matches
+  its step text in both languages. If a clip runs longer than its step's
+  time slice on a short session it will be cut off when the next step starts.
+- [ ] `mantra-start-stop.mp3` (opening + closing chime) is wired into
+  `TimerSession` only — not `JapaSession` or the free Meditate timer.
+- [ ] The opening chime + narration play only through the phone speaker/route
+  chosen by `setAudioModeAsync`; behaviour with silent-mode / Bluetooth /
+  backgrounding is untested.
 
 ---
 
@@ -397,3 +433,47 @@ Lyrics are AI/OCR-transcribed from a physical songbook and **not verified**.
   line highlighting is wanted later, they need to be filled in.
 - [ ] **Licensing** — confirm these recordings and lyrics are cleared for
   in-app distribution.
+
+## 14. 🔴 / 🟠 First-run onboarding + ambient Oṃ — copy & audio
+
+**Files:** `apps/mobile/app/onboarding.tsx` · `apps/mobile/src/hooks/useOnboarding.ts`
+· `apps/mobile/src/lib/ambientOm.tsx` · `apps/mobile/src/components/AmbientOmButton.tsx`
+· `apps/mobile/assets/audio/om.mp3` · `apps/mobile/assets/audio/om-drone.mp3`
+
+Onboarding is shown once per device before sign-in (flag in AsyncStorage
+`jainam:onboarding-complete:v1`). Flow: 3 intro screens → "Meditate along"
+(chant Oṃ ×3) → "Welcome to Jainam" → **sign-up** (fresh users have no
+account; returning users go straight to sign-in).
+
+- [ ] **Intro copy** (`INTRO` in `onboarding.tsx`) — AI-drafted pointer lines.
+  Screens 1–2 frame purpose / practice; screen 3 lists five principles
+  (Ahiṃsā, Anekāntavāda, Aparigraha, Satya, Saṃyama). Review tone, the
+  Sanskrit glosses, and whether these are the right five to lead with.
+- [ ] **Oṃ audio** (`assets/audio/om.mp3`) — a **synthesised drone**
+  (136.1 Hz + overtones, 5 s, ffmpeg), not a real chant. Replace with a
+  licensed recorded Oṃ recitation. The screen plays it 3× on a 5.4 s cycle;
+  if the clip length changes, adjust `OM_CYCLE_MS`.
+- [ ] **"Welcome to Jainam" screen** auto-advances after 2.8 s — confirm the
+  timing / wording ("Your path begins now.").
+
+### 14b. Ambient Oṃ hum (whole app)
+
+`AmbientOmProvider` (mounted in `_layout.tsx`) loops
+`assets/audio/jainam-bg.mp3` as a low background hum from the auth screen
+onward. `AmbientOmButton` (floating bottom-right, hidden during onboarding)
+toggles it — struck-through speaker = user-muted; the preference persists
+(`jainam:ambient-om:v1`). It auto-pauses via `useSuspendAmbientOm(active)`
+while another audio surface plays (`MeditationTimer` with an ambience track,
+`bhajans/[number].tsx` while playing) and resumes after.
+
+- [ ] **`jainam-bg.mp3`** — also a **synthesised** sustained tone (136.1 Hz +
+  overtones, 12 s, ffmpeg, baked to ~0.4 volume, near-zero edge fades so the
+  loop is close to seamless). Replace with a recorded/produced Oṃ drone;
+  check the loop point for an audible click on device.
+- [ ] **Default is ON** — a hum that starts the moment the app opens may be
+  unexpected. Confirm the product wants opt-out (current) vs opt-in, and the
+  volume level (`player.volume = 0.4` in `ambientOm.tsx`).
+- [ ] **Scope of "other audio"** — currently only the meditation ambience and
+  bhajan players suspend it. Japa / mantra sessions and `TimerSession` have
+  no audio today, so the hum continues under them; revisit if that feels
+  wrong once those get sound.

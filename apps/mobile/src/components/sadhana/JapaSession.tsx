@@ -6,6 +6,7 @@ import type { SanskritBlock } from "@jainam/shared";
 import { Card } from "@/components/Card";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ProgressRing } from "@/components/ProgressRing";
+import { mantraLines, useLanguage } from "@/lib/language";
 import { colors, radius, spacing, type } from "@/theme";
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
 export function JapaSession({ title, target, mantra, busy, onFinish }: Props) {
   const [count, setCount] = useState(0);
   const [scale] = useState(() => new Animated.Value(1));
+  const { lang } = useLanguage();
   useKeepAwake();
 
   const done = count >= target;
@@ -41,13 +43,18 @@ export function JapaSession({ title, target, mantra, busy, onFinish }: Props) {
 
   return (
     <View style={styles.wrap}>
-      {mantra ? (
-        <Card style={styles.mantraCard}>
-          <Text style={styles.mantraText}>{mantra.text}</Text>
-          <Text style={styles.mantraTranslit}>{mantra.transliteration}</Text>
-          <Text style={styles.mantraTranslation}>{mantra.translation}</Text>
-        </Card>
-      ) : null}
+      {mantra
+        ? (() => {
+            const m = mantraLines(mantra, lang);
+            return (
+              <Card style={styles.mantraCard}>
+                <Text style={styles.mantraText}>{m.head}</Text>
+                <Text style={styles.mantraTranslit}>{m.mid}</Text>
+                <Text style={styles.mantraTranslation}>{m.foot}</Text>
+              </Card>
+            );
+          })()
+        : null}
 
       <Pressable onPress={bump} style={styles.beadWrap} accessibilityRole="button" accessibilityLabel="Count a bead">
         <Animated.View style={{ transform: [{ scale }] }}>

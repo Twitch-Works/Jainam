@@ -10,19 +10,21 @@ import * as data from "./data.js";
 
 type Table = string;
 
-async function replace(table: Table, rows: Record<string, unknown>[]) {
-  const del = await serviceClient.from(table).delete().not("id", "is", null);
+async function replace(table: Table, rows: Record<string, unknown>[], key = "id") {
+  const del = await serviceClient.from(table).delete().not(key, "is", null);
   if (del.error) throw new Error(`clear ${table}: ${del.error.message}`);
   if (rows.length === 0) return;
   const ins = await serviceClient.from(table).insert(rows);
   if (ins.error) throw new Error(`insert ${table}: ${ins.error.message}`);
-  console.log(`  ${table.padEnd(26)} ${rows.length} rows`);
+  console.log(`  ${table.padEnd(30)} ${rows.length} rows`);
 }
 
 async function main() {
   console.log("Seeding content into", process.env.SUPABASE_URL);
   await replace("sadhana_practices", data.sadhanaPractices);
+  await replace("sadhana_practice_translations", data.sadhanaPracticeTranslations, "practice_slug");
   await replace("sadhana_guidance", data.sadhanaGuidance); // FK → sadhana_practices, seed after
+  await replace("sadhana_guidance_translations", data.sadhanaGuidanceTranslations, "guidance_id");
   await replace("wisdom_thoughts", data.wisdomThoughts);
   await replace("library_categories", data.libraryCategories);
   await replace("featured_scriptures", data.featuredScriptures);
@@ -30,7 +32,8 @@ async function main() {
   await replace("continue_reading", data.continueReading);
   await replace("calendar_events", data.calendarEvents);
   await replace("pratikraman_types", data.pratikramanTypes);
-  await replace("pratikraman_steps", data.pratikramanSteps);
+  await replace("pratikraman_steps", data.pratikramanSteps); // cascade clears its translations
+  await replace("pratikraman_step_translations", data.pratikramanStepTranslations, "step_id");
   await replace("six_avashyaka", data.sixAvashyaka);
   await replace("kundli_life_themes", data.kundliLifeThemes);
   await replace("kundli_guidance", data.kundliGuidance);

@@ -45,22 +45,28 @@ const pratikramanRoutes: FastifyPluginAsync = async (app) => {
   app.get("/pratikraman/steps", async (request) => {
     const query = pratikramanStepsQuerySchema.parse(request.query);
     // Rāi / Pakkhī / Chaumāsī / Sāṃvatsarī reuse the Devasi sequence for now
-    // (see REVIEW.md §1). Steps are stored once, keyed by length.
+    // (see REVIEW.md §1). Steps are stored once, keyed by length; text lives in
+    // `pratikraman_step_translations`, one row per language.
     const { data, error } = await serviceClient
       .from("pratikraman_steps")
-      .select("id, phase, title, instruction, recitation")
+      .select("id, phase, step_no, pratikraman_step_translations(lang, title, instruction, recitation)")
       .eq("length", query.length)
       .order("step_no", { ascending: true });
     assertNoDbError(app, error, "load pratikraman steps");
 
-    const steps: PratikramanStep[] = (data ?? []).map((r) => ({
-      id: r.id as string,
-      phase: r.phase as PratikramanPhase,
-      title: r.title as string,
-      instruction: r.instruction as string,
-      recitation: (r.recitation as string | null) ?? undefined,
-    }));
-    return { steps, type: query.type, length: query.length };
+    type TrRow = { lang: string; title: string; instruction: string; recitation: string | null };
+    const steps: PratikramanStep[] = (data ?? []).map((r) => {
+      const trs = (r.pratikraman_step_translations ?? []) as TrRow[];
+      const tr = trs.find((t) => t.lang === query.lang) ?? trs.find((t) => t.lang === "en") ?? trs[0];
+      return {
+        id: r.id as string,
+        phase: r.phase as PratikramanPhase,
+        title: tr?.title ?? "",
+        instruction: tr?.instruction ?? "",
+        recitation: tr?.recitation ?? undefined,
+      };
+    });
+    return { steps, type: query.type, length: query.length, lang: query.lang };
   });
 
   // ── Per-user progress ────────────────────────────────────────────────────

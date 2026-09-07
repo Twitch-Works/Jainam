@@ -17,10 +17,12 @@ import {
 } from "@/components/icons";
 import { colors, radius, spacing, type } from "@/theme";
 import { useBhajans, useSadhana, useThoughtOfTheDay } from "@/hooks/data";
+import { useLanguage } from "@/lib/language";
 
 export default function HomeScreen() {
   const thought = useThoughtOfTheDay();
-  const sadhana = useSadhana();
+  const { lang } = useLanguage();
+  const sadhana = useSadhana(lang);
   const bhajans = useBhajans();
   const nextPractice = sadhana.data?.suggested ?? null;
   const bhajanCount = bhajans.data?.bhajans.length ?? 0;

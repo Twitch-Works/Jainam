@@ -8,6 +8,7 @@ import { Card } from "@/components/Card";
 import { SectionHeader } from "@/components/SectionHeader";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { AhimsaHandIcon } from "@/components/icons";
+import { useLanguage } from "@/lib/language";
 import { colors, radius, spacing, type } from "@/theme";
 import type { PratikramanLength, PratikramanTypeId } from "@jainam/shared";
 import {
@@ -30,6 +31,7 @@ export default function PratikramanScreen() {
   const [mode, setMode] = useState<Mode>("overview");
   const [editingGoal, setEditingGoal] = useState(false);
   const [goalDraft, setGoalDraft] = useState("");
+  const { lang } = useLanguage();
 
   const prefsQ = usePreferences();
   const savePreferences = useSavePreferences();
@@ -39,7 +41,7 @@ export default function PratikramanScreen() {
 
   const typesQ = usePratikramanTypes();
   const avashyakaQ = usePratikramanAvashyaka();
-  const stepsQ = usePratikramanSteps(typeId, length);
+  const stepsQ = usePratikramanSteps(typeId, length, lang);
   const progressQ = usePratikramanProgress();
   const goalQ = usePratikramanGoal();
   const saveProgress = useSavePratikramanProgress();
@@ -126,7 +128,7 @@ export default function PratikramanScreen() {
             <Text style={styles.stepInstruction}>{step.instruction}</Text>
             {step.recitation ? (
               <View style={styles.recitationBox}>
-                <Text style={styles.recitationLabel}>Recite</Text>
+                <Text style={styles.recitationLabel}>{lang === "hi" ? "पाठ करें" : "Recite"}</Text>
                 <Text style={styles.recitationText}>{step.recitation}</Text>
               </View>
             ) : null}

@@ -5,6 +5,7 @@ import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import type { MeditationSound } from "@jainam/shared";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { ProgressRing } from "@/components/ProgressRing";
+import { useSuspendAmbientOm } from "@/lib/ambientOm";
 import { colors, radius, spacing, type } from "@/theme";
 
 type Phase = "running" | "paused" | "done";
@@ -27,6 +28,8 @@ export function MeditationTimer({ minutes, sound, busy, onFinish }: Props) {
   const [phase, setPhase] = useState<Phase>("running");
   const [elapsed, setElapsed] = useState(0);
   useKeepAwake();
+  // Silence the app-wide ambient Oṃ while an audio meditation runs.
+  useSuspendAmbientOm(Boolean(sound.audioUrl) && phase !== "done");
 
   const player = useAudioPlayer(sound.audioUrl ? { uri: sound.audioUrl } : null);
 

@@ -9,93 +9,277 @@ import { briefPratikraman, completePratikraman } from "./pratikraman-steps.js";
 
 const NO_MANTRA = { mantra_text: null, mantra_transliteration: null, mantra_translation: null };
 
-export const sadhanaPractices = [
-  { slug: "samayik", icon: "meditate", title: "Samayik", description: "Be in the present with equanimity", duration: "10 min", featured_on_home: false, session_kind: "meditation", session_minutes: 10, session_mantras: 0, ...NO_MANTRA },
-  { slug: "pratikraman", icon: "lotus", title: "Pratikraman", description: "Seek forgiveness and purify", duration: "24 min", featured_on_home: false, session_kind: null, session_minutes: 0, session_mantras: 0, ...NO_MANTRA },
-  { slug: "khayotsarga", icon: "meditate", title: "Khayotsarga", description: "Release the body, rest in the soul", duration: "8 min", featured_on_home: false, session_kind: "meditation", session_minutes: 8, session_mantras: 0, ...NO_MANTRA },
-  { slug: "anupreksha", icon: "lotus", title: "Anupreksha", description: "Contemplate and reflect deeply", duration: "12 min", featured_on_home: false, session_kind: "meditation", session_minutes: 12, session_mantras: 0, ...NO_MANTRA },
+// ⚠️ Every `hi` string below is machine-drafted and unverified — see REVIEW.md §6.
+type Localised<T> = { en: T; hi: T };
+type PracticeText = { title: string; description: string; duration: string };
+
+const sadhanaPracticeDefs: (Localised<PracticeText> & Record<string, unknown> & { slug: string })[] = [
   {
-    slug: "japa", icon: "chant", title: "Japa / Chanting", description: "Chant sacred mantras",
-    duration: "108 times", featured_on_home: false, session_kind: "chant", session_minutes: 0, session_mantras: 108,
+    slug: "samayik", icon: "meditate", featured_on_home: false,
+    session_kind: "meditation", session_minutes: 10, session_mantras: 0, ...NO_MANTRA,
+    en: { title: "Samayik", description: "Be in the present with equanimity", duration: "10 min" },
+    hi: { title: "सामायिक", description: "समभाव के साथ वर्तमान में रहें", duration: "10 मिनट" },
+  },
+  {
+    slug: "pratikraman", icon: "lotus", featured_on_home: false,
+    session_kind: null, session_minutes: 0, session_mantras: 0, ...NO_MANTRA,
+    en: { title: "Pratikraman", description: "Seek forgiveness and purify", duration: "24 min" },
+    hi: { title: "प्रतिक्रमण", description: "क्षमा माँगें और आत्मशुद्धि करें", duration: "24 मिनट" },
+  },
+  {
+    slug: "khayotsarga", icon: "meditate", featured_on_home: false,
+    session_kind: "meditation", session_minutes: 8, session_mantras: 0, ...NO_MANTRA,
+    en: { title: "Khayotsarga", description: "Release the body, rest in the soul", duration: "8 min" },
+    hi: { title: "कायोत्सर्ग", description: "देह को छोड़ें, आत्मा में स्थिर हों", duration: "8 मिनट" },
+  },
+  {
+    slug: "anupreksha", icon: "lotus", featured_on_home: false,
+    session_kind: "meditation", session_minutes: 12, session_mantras: 0, ...NO_MANTRA,
+    en: { title: "Anupreksha", description: "Contemplate and reflect deeply", duration: "12 min" },
+    hi: { title: "अनुप्रेक्षा", description: "गहराई से चिंतन और मनन करें", duration: "12 मिनट" },
+  },
+  {
+    slug: "japa", icon: "chant", featured_on_home: false,
+    session_kind: "chant", session_minutes: 0, session_mantras: 108,
     // Navkār (Namaskāra) Mantra — the universal Jain invocation.
     mantra_text: "णमो अरिहंताणं",
     mantra_transliteration: "Ṇamo Arihantāṇaṁ",
     mantra_translation: "I bow to the Arihants (the enlightened, liberated souls).",
+    en: { title: "Japa / Chanting", description: "Chant sacred mantras", duration: "108 times" },
+    hi: { title: "जप / मंत्रोच्चार", description: "पवित्र मंत्रों का जप करें", duration: "108 बार" },
   },
-  { slug: "anupreksha-5", icon: "lotus", title: "Anupreksha", description: "Contemplate the nature of the soul.", duration: "5 min", featured_on_home: true, session_kind: "meditation", session_minutes: 5, session_mantras: 0, ...NO_MANTRA },
-].map((row, i) => ({ ...row, sort_order: i }));
+  {
+    slug: "anupreksha-5", icon: "lotus", featured_on_home: true,
+    session_kind: "meditation", session_minutes: 5, session_mantras: 0, ...NO_MANTRA,
+    en: { title: "Anupreksha", description: "Contemplate the nature of the soul.", duration: "5 min" },
+    hi: { title: "अनुप्रेक्षा", description: "आत्मा के स्वरूप का चिंतन करें।", duration: "5 मिनट" },
+  },
+];
+
+/** Language-agnostic practice rows. */
+export const sadhanaPractices = sadhanaPracticeDefs.map(({ en: _en, hi: _hi, ...row }, i) => ({
+  ...row,
+  sort_order: i,
+}));
+
+/** One row per (practice, language). */
+export const sadhanaPracticeTranslations = sadhanaPracticeDefs.flatMap((p) =>
+  (["en", "hi"] as const).map((lang) => ({ practice_slug: p.slug, lang, ...p[lang] })),
+);
 
 // Contemplation cue cards for the timed practices, paced evenly across the
-// session. ⚠️ AI-drafted, unverified devotional content — see REVIEW.md.
-// [slug, weight, heading, body] — weight is the step's relative share of the
-// session; cue cards advance automatically as the timer crosses each boundary.
-type GuidanceTuple = [string, number, string, string];
+// session. `weight` is the step's relative share of the session; cards advance
+// automatically as the timer crosses each boundary.
+type GuidanceCard = { slug: string; weight: number } & Localised<{ heading: string; body: string }>;
 
-export const sadhanaGuidance = (
-  [
-    // ── Samayik — a guided equanimity sit (10 min) ─────────────────────────
-    ["samayik", 2, "Settle in",
-      "Sit upright and still — cross-legged on the floor or on a chair, spine easy, hands resting in the lap. Lower or close the eyes. Take three slow breaths; with each out-breath, set down the task, the worry, the hurry you walked in with. For these minutes you have nowhere else to be."],
-    ["samayik", 1, "Take the vow — Karemi Bhante",
-      "Inwardly take the sāmāyika vow: for this period I withdraw from harmful activity of body, speech and mind — I will not do it, cause it, or approve it. From here, treat this time as sacred and unhurried."],
-    ["samayik", 4, "Rest in equanimity — samatā",
-      "Let the breath move on its own. Thoughts, sounds and sensations will arise — meet each the same way: notice it, let it be, return to the breath. No chasing the pleasant, no pushing away the unpleasant. This even, unshaken regard for whatever comes is samatā — the heart of sāmāyika."],
-    ["samayik", 2, "Friendliness to all beings — maitrī",
-      "Silently offer: may all beings be at peace; may I be a friend to every living thing. Bring to mind someone you love, then someone neutral, then someone difficult — and something small: an insect, a bird. Wish each the same freedom from harm."],
-    ["samayik", 1, "Conclude and carry it",
-      "Gently release the vow. Notice how the mind feels now — a little quieter, a little wider. Bow inwardly. As you rise, carry this steadiness into the very next thing you do."],
-
-    // ── Khāyotsarga — abandonment of the body (8 min) ─────────────────────
-    ["khayotsarga", 2, "Become still",
-      "Stand with feet slightly apart and arms hanging loose, or sit unmoving. From this moment the body does not move at all — no shifting, no scratching. Let the eyes soften and the face relax."],
-    ["khayotsarga", 3, "Release the body, part by part",
-      "Move attention slowly from the crown downward: forehead, jaw, shoulders, arms, chest, belly, hips, legs, feet. At each place notice any gripping and let it go. Whatever sensation stays — warmth, ache, tingling — simply allow it. The body is an instrument, not the self."],
-    ["khayotsarga", 2, "Rest in the one who knows",
-      "Beneath every sensation there is awareness itself — the knower, untouched by comfort or discomfort. Let attention settle there and rest: abandoning the body (kāya-utsarga) without abandoning alertness."],
-    ["khayotsarga", 1, "Return",
-      "Slowly bring back small movement — fingers, toes, a slightly deeper breath. Open the eyes. Rise without haste, keeping a thread of that stillness with you."],
-
-    // ── Anupreksha — the twelve reflections / bhāvanā (12 min) ────────────
-    ["anupreksha", 1, "Anitya — impermanence",
-      "All that is gathered will scatter. Possessions, roles, the body itself — every form is passing. Hold nothing as though it will stay."],
-    ["anupreksha", 1, "Aśaraṇa — no refuge",
-      "Wealth, status and relationships cannot shield the soul from the fruit of its karma. Only right faith, knowledge and conduct are a true refuge."],
-    ["anupreksha", 1, "Saṁsāra — the cycle",
-      "The soul has wandered countless lives through every state of being — high and low, human and animal. Feel the wish to be free of the wheel."],
-    ["anupreksha", 1, "Ekatva — aloneness",
-      "The soul acts alone and reaps alone. No one else can carry its karma or walk its path for it."],
-    ["anupreksha", 1, "Anyatva — separateness",
-      "I am not this body, not these thoughts, not these people around me. The knowing self is distinct from all of it."],
-    ["anupreksha", 1, "Aśuci — the body's impurity",
-      "The body is sustained by and returns to impurity. Care for it as a vehicle, without mistaking it for the self."],
-    ["anupreksha", 1, "Āsrava — inflow of karma",
-      "Attachment, aversion and heedlessness draw karma to the soul. Watch honestly where they arose in you today."],
-    ["anupreksha", 1, "Saṁvara — stopping the inflow",
-      "Restraint, mindfulness and vows close the gates through which karma enters. Resolve to guard one of them today."],
-    ["anupreksha", 1, "Nirjarā — shedding karma",
-      "Hardship met with patience, and voluntary austerity, wear away karma already bound. Meet difficulty as purification, not punishment."],
-    ["anupreksha", 1, "Loka — the universe",
-      "Reflect on the vast, ordered cosmos and the soul's small place moving through it, life after life."],
-    ["anupreksha", 1, "Bodhidurlabha — rare insight",
-      "A human birth, hearing the true teaching, and the will to practise it are rare together. Do not waste this meeting."],
-    ["anupreksha", 1, "Dharma — the path",
-      "Ahiṁsā, truth and non-attachment are the raft across. Take refuge in the path itself and in those who walk it."],
-
-    // ── Anupreksha (5 min) — contemplation of the soul ───────────────────
-    ["anupreksha-5", 2, "The knower",
-      "Turn attention inward to the one that is aware of these very words. That bare awareness — not the words, not the thinker — is the soul."],
-    ["anupreksha-5", 2, "Untouched",
-      "It was never born and will not die. Praise and blame, gain and loss, pass across it like weather across the sky, leaving no mark."],
-    ["anupreksha-5", 1, "Rest as that",
-      "For the remaining moments, simply be the knowing. Nothing to fix, nothing to become. Rest here."],
-  ] satisfies GuidanceTuple[]
-).reduce<{ practice_slug: string; step_no: number; weight: number; heading: string; body: string }[]>(
-  (acc, [practice_slug, weight, heading, body]) => {
-    const step_no = acc.filter((r) => r.practice_slug === practice_slug).length + 1;
-    acc.push({ practice_slug, step_no, weight, heading, body });
-    return acc;
+const guidanceCards: GuidanceCard[] = [
+  // ── Samayik — a guided equanimity sit (10 min) ─────────────────────────
+  {
+    slug: "samayik", weight: 2,
+    en: {
+      heading: "Settle in",
+      body: "Sit upright and still — cross-legged on the floor or on a chair, spine easy, hands resting in the lap. Lower or close the eyes. Take three slow breaths; with each out-breath, set down the task, the worry, the hurry you walked in with. For these minutes you have nowhere else to be.",
+    },
+    hi: {
+      heading: "स्थिर होकर बैठें",
+      body: "सीधे और स्थिर बैठें — भूमि पर पालथी मारकर या कुर्सी पर, रीढ़ सहज, हाथ गोद में। आँखें झुका लें या बंद कर लें। तीन धीमी साँसें लें; हर श्वास छोड़ते हुए वह काम, वह चिंता, वह जल्दबाज़ी छोड़ दें जो आप साथ लाए थे। इन कुछ मिनटों में आपको और कहीं नहीं जाना है।",
+    },
   },
-  [],
+  {
+    slug: "samayik", weight: 1,
+    en: {
+      heading: "Take the vow — Karemi Bhante",
+      body: "Inwardly take the sāmāyika vow: for this period I withdraw from harmful activity of body, speech and mind — I will not do it, cause it, or approve it. From here, treat this time as sacred and unhurried.",
+    },
+    hi: {
+      heading: "व्रत लें — करेमि भंते",
+      body: "मन ही मन सामायिक व्रत लें: इस अवधि तक मैं मन, वचन और काया की सावद्य प्रवृत्ति से विरत होता हूँ — न स्वयं करूँगा, न कराऊँगा, न करते हुए का अनुमोदन करूँगा। अब इस समय को पवित्र और अनहड़ मानकर बिताएँ।",
+    },
+  },
+  {
+    slug: "samayik", weight: 4,
+    en: {
+      heading: "Rest in equanimity — samatā",
+      body: "Let the breath move on its own. Thoughts, sounds and sensations will arise — meet each the same way: notice it, let it be, return to the breath. No chasing the pleasant, no pushing away the unpleasant. This even, unshaken regard for whatever comes is samatā — the heart of sāmāyika.",
+    },
+    hi: {
+      heading: "समता में स्थिर रहें",
+      body: "साँस को अपने आप चलने दें। विचार, ध्वनियाँ और संवेदनाएँ उठेंगी — हर एक से एक ही भाव से मिलें: उसे देखें, रहने दें, साँस पर लौट आएँ। प्रिय के पीछे न भागें, अप्रिय को न धकेलें। जो भी आए उसके प्रति यह सम, अविचल भाव ही समता है — सामायिक का सार।",
+    },
+  },
+  {
+    slug: "samayik", weight: 2,
+    en: {
+      heading: "Friendliness to all beings — maitrī",
+      body: "Silently offer: may all beings be at peace; may I be a friend to every living thing. Bring to mind someone you love, then someone neutral, then someone difficult — and something small: an insect, a bird. Wish each the same freedom from harm.",
+    },
+    hi: {
+      heading: "सब जीवों से मैत्री",
+      body: "मौन भाव से कहें: सभी जीव शांति में रहें; मैं हर प्राणी का मित्र बनूँ। किसी प्रिय व्यक्ति को स्मरण करें, फिर किसी उदासीन को, फिर किसी कठिन को — और किसी छोटे जीव को: एक कीट, एक पक्षी। हर एक के लिए वही अभय-भाव भावें।",
+    },
+  },
+  {
+    slug: "samayik", weight: 1,
+    en: {
+      heading: "Conclude and carry it",
+      body: "Gently release the vow. Notice how the mind feels now — a little quieter, a little wider. Bow inwardly. As you rise, carry this steadiness into the very next thing you do.",
+    },
+    hi: {
+      heading: "समापन करें और साथ ले जाएँ",
+      body: "धीरे से व्रत का विसर्जन करें। अनुभव करें कि मन अब कैसा है — कुछ अधिक शांत, कुछ अधिक विस्तृत। मन ही मन नमन करें। उठते समय इस स्थिरता को अपने अगले ही कार्य में साथ ले जाएँ।",
+    },
+  },
+
+  // ── Khāyotsarga — abandonment of the body (8 min) ─────────────────────
+  {
+    slug: "khayotsarga", weight: 2,
+    en: {
+      heading: "Become still",
+      body: "Stand with feet slightly apart and arms hanging loose, or sit unmoving. From this moment the body does not move at all — no shifting, no scratching. Let the eyes soften and the face relax.",
+    },
+    hi: {
+      heading: "पूर्ण स्थिर हो जाएँ",
+      body: "पैरों में थोड़ी दूरी रखकर और भुजाएँ ढीली छोड़कर खड़े हों, या निश्चल बैठें। इस क्षण से शरीर बिल्कुल नहीं हिलेगा — न करवट, न खुजलाना। आँखें कोमल करें और चेहरा शिथिल होने दें।",
+    },
+  },
+  {
+    slug: "khayotsarga", weight: 3,
+    en: {
+      heading: "Release the body, part by part",
+      body: "Move attention slowly from the crown downward: forehead, jaw, shoulders, arms, chest, belly, hips, legs, feet. At each place notice any gripping and let it go. Whatever sensation stays — warmth, ache, tingling — simply allow it. The body is an instrument, not the self.",
+    },
+    hi: {
+      heading: "अंग-अंग शिथिल करें",
+      body: "ध्यान को धीरे-धीरे शिखा से नीचे की ओर ले जाएँ: ललाट, जबड़ा, कंधे, बाँहें, छाती, पेट, कमर, टाँगें, पैर। हर स्थान पर किसी भी कसाव को देखें और छोड़ दें। जो संवेदना बनी रहे — गर्मी, पीड़ा, झनझनाहट — उसे बस होने दें। शरीर एक साधन है, स्वयं नहीं।",
+    },
+  },
+  {
+    slug: "khayotsarga", weight: 2,
+    en: {
+      heading: "Rest in the one who knows",
+      body: "Beneath every sensation there is awareness itself — the knower, untouched by comfort or discomfort. Let attention settle there and rest: abandoning the body (kāya-utsarga) without abandoning alertness.",
+    },
+    hi: {
+      heading: "जानने वाले में विश्राम",
+      body: "हर संवेदना के नीचे चेतना स्वयं है — जानने वाला, सुख या दुःख से अछूता। ध्यान को वहीं स्थिर होकर विश्राम करने दें: सजगता को छोड़े बिना देह का त्याग (काय-उत्सर्ग)।",
+    },
+  },
+  {
+    slug: "khayotsarga", weight: 1,
+    en: {
+      heading: "Return",
+      body: "Slowly bring back small movement — fingers, toes, a slightly deeper breath. Open the eyes. Rise without haste, keeping a thread of that stillness with you.",
+    },
+    hi: {
+      heading: "वापस लौटें",
+      body: "धीरे-धीरे छोटी हलचल वापस लाएँ — उँगलियाँ, पैर की अंगुलियाँ, थोड़ी गहरी साँस। आँखें खोलें। बिना जल्दबाज़ी उठें, उस स्थिरता का एक सूत्र अपने साथ रखते हुए।",
+    },
+  },
+
+  // ── Anupreksha — the twelve reflections / bhāvanā (12 min) ────────────
+  ...(
+    [
+      ["Anitya — impermanence", "All that is gathered will scatter. Possessions, roles, the body itself — every form is passing. Hold nothing as though it will stay.",
+        "अनित्य — अनित्यता", "जो कुछ एकत्र किया गया है वह बिखर जाएगा। संपत्ति, पद, यह शरीर तक — हर रूप क्षणभंगुर है। किसी को भी ऐसे न पकड़ें मानो वह स्थिर रहेगा।"],
+      ["Aśaraṇa — no refuge", "Wealth, status and relationships cannot shield the soul from the fruit of its karma. Only right faith, knowledge and conduct are a true refuge.",
+        "अशरण — कोई शरण नहीं", "धन, प्रतिष्ठा और संबंध आत्मा को उसके कर्म-फल से नहीं बचा सकते। केवल सम्यक् दर्शन, ज्ञान और चारित्र ही सच्ची शरण हैं।"],
+      ["Saṁsāra — the cycle", "The soul has wandered countless lives through every state of being — high and low, human and animal. Feel the wish to be free of the wheel.",
+        "संसार — भवचक्र", "आत्मा अनगिनत जन्मों में हर गति से भटकती रही है — ऊँची और नीची, मनुष्य और तिर्यंच। इस चक्र से मुक्त होने की भावना जगाएँ।"],
+      ["Ekatva — aloneness", "The soul acts alone and reaps alone. No one else can carry its karma or walk its path for it.",
+        "एकत्व — अकेलापन", "आत्मा अकेली कर्म करती है और अकेली ही फल भोगती है। उसका कर्म कोई और नहीं ढो सकता, न उसका मार्ग कोई और चल सकता है।"],
+      ["Anyatva — separateness", "I am not this body, not these thoughts, not these people around me. The knowing self is distinct from all of it.",
+        "अन्यत्व — भिन्नता", "मैं यह शरीर नहीं, ये विचार नहीं, ये आसपास के लोग नहीं हूँ। जानने वाली आत्मा इन सबसे भिन्न है।"],
+      ["Aśuci — the body's impurity", "The body is sustained by and returns to impurity. Care for it as a vehicle, without mistaking it for the self.",
+        "अशुचि — देह की अशुचिता", "शरीर अशुचि से पुष्ट होता है और अशुचि में ही लौट जाता है। इसे एक वाहन की भाँति सँभालें, इसे आत्मा न समझें।"],
+      ["Āsrava — inflow of karma", "Attachment, aversion and heedlessness draw karma to the soul. Watch honestly where they arose in you today.",
+        "आस्रव — कर्म का प्रवाह", "राग, द्वेष और प्रमाद आत्मा की ओर कर्म खींचते हैं। ईमानदारी से देखें कि आज ये आप में कहाँ उठे।"],
+      ["Saṁvara — stopping the inflow", "Restraint, mindfulness and vows close the gates through which karma enters. Resolve to guard one of them today.",
+        "संवर — प्रवाह को रोकना", "संयम, जागरूकता और व्रत उन द्वारों को बंद करते हैं जिनसे कर्म प्रवेश करता है। आज उनमें से एक की रक्षा का संकल्प लें।"],
+      ["Nirjarā — shedding karma", "Hardship met with patience, and voluntary austerity, wear away karma already bound. Meet difficulty as purification, not punishment.",
+        "निर्जरा — कर्म का क्षय", "धैर्य से सही गई कठिनाई और स्वेच्छा से किया तप पहले से बँधे कर्म को क्षीण करते हैं। कठिनाई को दंड नहीं, शुद्धि मानकर स्वीकारें।"],
+      ["Loka — the universe", "Reflect on the vast, ordered cosmos and the soul's small place moving through it, life after life.",
+        "लोक — विश्व", "विशाल, सुव्यवस्थित लोक और उसमें जन्म-जन्म गति करती आत्मा के लघु स्थान पर चिंतन करें।"],
+      ["Bodhidurlabha — rare insight", "A human birth, hearing the true teaching, and the will to practise it are rare together. Do not waste this meeting.",
+        "बोधिदुर्लभ — दुर्लभ बोध", "मनुष्य जन्म, सच्चे धर्म का श्रवण और उसे आचरण में लाने की इच्छा — इनका एक साथ मिलना दुर्लभ है। इस संयोग को व्यर्थ न जाने दें।"],
+      ["Dharma — the path", "Ahiṁsā, truth and non-attachment are the raft across. Take refuge in the path itself and in those who walk it.",
+        "धर्म — मार्ग", "अहिंसा, सत्य और अनासक्ति ही पार ले जाने वाली नौका हैं। मार्ग में और मार्ग पर चलने वालों में शरण लें।"],
+    ] as const
+  ).map(([eh, eb, hh, hb]) => ({
+    slug: "anupreksha", weight: 1,
+    en: { heading: eh, body: eb },
+    hi: { heading: hh, body: hb },
+  })),
+
+  // ── Anupreksha (5 min) — contemplation of the soul ───────────────────
+  {
+    slug: "anupreksha-5", weight: 2,
+    en: {
+      heading: "The knower",
+      body: "Turn attention inward to the one that is aware of these very words. That bare awareness — not the words, not the thinker — is the soul.",
+    },
+    hi: {
+      heading: "जानने वाला",
+      body: "ध्यान को भीतर उस ओर मोड़ें जो इन्हीं शब्दों को जान रहा है। वह निरा बोध — न शब्द, न विचारक — वही आत्मा है।",
+    },
+  },
+  {
+    slug: "anupreksha-5", weight: 2,
+    en: {
+      heading: "Untouched",
+      body: "It was never born and will not die. Praise and blame, gain and loss, pass across it like weather across the sky, leaving no mark.",
+    },
+    hi: {
+      heading: "अछूता",
+      body: "वह न कभी जन्मा और न मरेगा। प्रशंसा और निंदा, लाभ और हानि उस पर आकाश में मौसम की भाँति गुज़र जाते हैं, कोई चिह्न नहीं छोड़ते।",
+    },
+  },
+  {
+    slug: "anupreksha-5", weight: 1,
+    en: {
+      heading: "Rest as that",
+      body: "For the remaining moments, simply be the knowing. Nothing to fix, nothing to become. Rest here.",
+    },
+    hi: {
+      heading: "उसी रूप में विश्राम",
+      body: "शेष क्षणों में बस वह बोध बने रहें। न कुछ सुधारना, न कुछ बनना। यहीं विश्राम करें।",
+    },
+  },
+];
+
+const guidanceWithStepNo = guidanceCards.reduce<
+  ({ id: string; practice_slug: string; step_no: number; weight: number } & Localised<{
+    heading: string;
+    body: string;
+  }>)[]
+>((acc, c) => {
+  const step_no = acc.filter((r) => r.practice_slug === c.slug).length + 1;
+  acc.push({
+    id: `${c.slug}-${step_no}`,
+    practice_slug: c.slug,
+    step_no,
+    weight: c.weight,
+    en: c.en,
+    hi: c.hi,
+  });
+  return acc;
+}, []);
+
+/** Language-agnostic guidance rows (id, practice, step, weight). */
+export const sadhanaGuidance = guidanceWithStepNo.map(({ en: _en, hi: _hi, ...row }) => row);
+
+/**
+ * One row per (guidance card, language). `audio_path` is the object name in the
+ * private `sadhana` Storage bucket — `<slug>-<NN>-<lang>.mp3`, zero-padded step
+ * number — kept in sync with the files under `src/seed/audio/` that
+ * `pnpm db:sadhana-audio` uploads.
+ */
+export const sadhanaGuidanceTranslations = guidanceWithStepNo.flatMap((g) =>
+  (["en", "hi"] as const).map((lang) => ({
+    guidance_id: g.id,
+    lang,
+    ...g[lang],
+    audio_path: `${g.practice_slug}-${String(g.step_no).padStart(2, "0")}-${lang}.mp3`,
+  })),
 );
 
 // Rotated one-per-day by the API. ⚠️ AI-drafted renderings — the Sanskrit
@@ -207,24 +391,35 @@ export const sixAvashyaka = [
   { num: 6, name: "Pratyākhyāna", gloss: "Renunciation and vows for the period ahead" },
 ];
 
-export const pratikramanSteps = [
-  ...briefPratikraman.map((s, i) => ({
-    length: "brief" as const,
-    step_no: i + 1,
-    phase: s.phase,
-    title: s.title,
-    instruction: s.instruction,
-    recitation: s.recitation ?? null,
-  })),
-  ...completePratikraman.map((s, i) => ({
-    length: "complete" as const,
-    step_no: i + 1,
-    phase: s.phase,
-    title: s.title,
-    instruction: s.instruction,
-    recitation: s.recitation ?? null,
-  })),
+type StepSeed = (typeof briefPratikraman)[number];
+
+const parentRow = (s: StepSeed, i: number, length: "brief" | "complete") => ({
+  id: s.id,
+  length,
+  step_no: i + 1,
+  phase: s.phase,
+  sort_order: i + 1,
+});
+
+const translationRows = (s: StepSeed) =>
+  (["en", "hi"] as const).map((lang) => ({
+    step_id: s.id,
+    lang,
+    title: s[lang].title,
+    instruction: s[lang].instruction,
+    recitation: s[lang].recitation ?? null,
+  }));
+
+const allSteps: [StepSeed, number, "brief" | "complete"][] = [
+  ...briefPratikraman.map((s, i) => [s, i, "brief"] as [StepSeed, number, "brief"]),
+  ...completePratikraman.map((s, i) => [s, i, "complete"] as [StepSeed, number, "complete"]),
 ];
+
+/** Language-agnostic parent rows. */
+export const pratikramanSteps = allSteps.map(([s, i, len]) => parentRow(s, i, len));
+
+/** One row per (step, language) — see the i18n-normalize migration. */
+export const pratikramanStepTranslations = allSteps.flatMap(([s]) => translationRows(s));
 
 // ⚠️ Illustrative only — REVIEW.md §3.
 export const kundliLifeThemes = [

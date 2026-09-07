@@ -121,6 +121,70 @@ chevron on pushed screens).
 For each screen: **Purpose**, **Layout (top to bottom)**, **Exact copy**
 (use verbatim where given), **Interactions**, **Data needed**.
 
+### 4.0 First-run onboarding (added 2026-09-07)
+
+**Purpose:** Orient a brand-new user to what Jainam is for and align them
+with core Jain principles before they hit sign-in. Shown **once per device**
+— completion is stored in AsyncStorage (`jainam:onboarding-complete:v1`), and
+`RootNavigator` routes an unauthenticated, first-run user to `/onboarding`.
+
+**Single screen (`app/onboarding.tsx`), 5 internal steps:**
+1–3. **Intro pages** — a `BrandMark`, a short title, and terse pointer lines
+   (statements, not sentences; no feature talk). Screens 1–2 cover purpose /
+   what the user will do; screen 3 lists five principles (Ahiṃsā,
+   Anekāntavāda, Aparigraha, Satya, Saṃyama). `Next` button + progress dots;
+   `Skip` (top-right) ends onboarding early.
+4. **"Meditate along to get started"** — `Begin` starts a chant: a pulsing
+   ॐ with `Oṃ · n of 3`, playing `assets/audio/om.mp3` on a 5.4 s cycle,
+   three times, then auto-advances.
+5. **"Welcome to Jainam"** — auto-advances after ~2.8 s. Fresh users land on
+   **`/(auth)/sign-up`** ("Begin your practice"); returning users never reach
+   onboarding and `RootNavigator` sends them to `/(auth)/sign-in`
+   ("Welcome back").
+
+### 4.0b Ambient Oṃ hum (global, added 2026-09-07)
+
+From the auth screen onward, `AmbientOmProvider` (in `app/_layout.tsx`) loops
+a low Oṃ drone (`assets/audio/jainam-bg.mp3`) as continuous background under
+the whole app. A floating speaker button (`AmbientOmButton`, bottom-right,
+above the tab bar; hidden during onboarding) mutes/unmutes it — struck-through
+= muted, preference persisted (`jainam:ambient-om:v1`). It auto-pauses
+whenever another audio surface is playing (meditation ambience, a bhajan) via
+`useSuspendAmbientOm(active)`, and resumes afterwards.
+
+Onboarding copy + both (synthesised) Oṃ tones are flagged in REVIEW.md §14.
+
+### 4.0c Content language toggle (global, added 2026-09-07)
+
+`LanguageProvider` (`src/lib/language.tsx`) holds the active content language
+for mantras and Pratikramaṇa — **Hindi by default** (`jainam:language:v1`). A
+second floating button (`LanguageButton`, stacked just above the Oṃ button,
+shows `हिं` / `EN`) toggles it. Effect:
+- **Japa mantra card** — Devanāgarī leads in Hindi, the English gloss leads in
+  English (`mantraLines(block, lang)` — client-side, using the existing
+  `SanskritBlock` fields).
+- **Sādhanā** — `GET /api/sadhana?lang=hi|en` resolves practice titles /
+  descriptions / durations and every guided-session cue card server-side (same
+  normalised `*_translations` pattern, migration `20260908010000`). `useSadhana`
+  keys on `lang`. All 6 practices + 24 cards have `en` + `hi`; Hindi
+  machine-drafted, REVIEW.md §6.
+- **Pratikramaṇa step player** — the API resolves the language server-side:
+  `GET /api/pratikraman/steps?…&lang=hi|en` joins
+  `pratikraman_step_translations` and returns one already-localised step
+  (`{ id, phase, title, instruction, recitation }`), falling back to English
+  per-step when a language row is missing. The client just renders the
+  strings; the "Recite" label becomes "पाठ करें". React-query keys on `lang`,
+  so switching refetches. All 60 steps have `en` + `hi` rows — the Hindi is
+  machine-drafted, REVIEW.md §1.
+
+**Schema (scalable i18n):** `pratikraman_steps` is language-agnostic
+(`id, length, step_no, phase, sort_order`); all text lives in
+`pratikraman_step_translations (step_id, lang, title, instruction,
+recitation)`, PK `(step_id, lang)`. A new language = insert rows, no
+migration. Migration `20260908000000`; `pnpm db:seed` fills both tables from
+`apps/api/src/seed/pratikraman-steps.ts` (now `{ id, phase, en:{…}, hi:{…} }`
+per step).
+
 ### 4.1 Home
 
 **Purpose:** Calming entry point; return-to-center moment + fast access to
@@ -305,7 +369,20 @@ in later without restructuring the list.
 (`app/sadhana/[slug].tsx`):
 - Samayik / Khāyotsarga / Anupreksha → **timed player** — a countdown ring,
   play/pause/end, and contemplation cue cards paced across the duration
-  (Anupreksha cycles the twelve bhāvanās). Screen kept awake.
+  (Anupreksha cycles the twelve bhāvanās). Screen kept awake. **Tapping
+  "Begin" starts the timed session immediately and plays an invocation chime
+  (`assets/audio/mantra-start-stop.mp3`, ~12 s) alongside it — the timer does
+  not wait. The same chime plays when the timer completes, and the session is
+  logged only after it finishes (~12 s).**
+  **Guided narration:** each cue card has a spoken recording per language
+  (`sadhana` Storage bucket, `<slug>-<NN>-<lang>.mp3`, mapped via
+  `sadhana_guidance_translations.audio_path`, served as a signed URL on
+  `/api/sadhana?lang=`). The first step's narration begins when the opening
+  chime finishes; every later step's narration plays once as that step
+  begins, then silence for contemplation until the next. The ambient Oṃ hum
+  is suspended while the chime or any narration clip is sounding. Source
+  files live in `apps/api/src/seed/audio/`; `pnpm db:sadhana-audio` uploads
+  them, `pnpm db:seed` writes the path mapping.
 - Japa / Chanting → **mala counter** — tap to count toward 108, with the
   mantra text and haptic feedback; auto-completes at the target.
 - Pratikramaṇa keeps its own step player.
