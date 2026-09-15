@@ -1,0 +1,80 @@
+import type { FastifyPluginAsync } from "fastify";
+import type { CalendarEvent, TodaysSignificance } from "@jainam/shared";
+import { serviceClient } from "../lib/supabase.js";
+import { assertNoDbError } from "../lib/http.js";
+
+const calendarRoutes: FastifyPluginAsync = async (app) => {
+  // NOTE: static seed list — see REVIEW.md §4. Needs an authoritative
+  // Tithi-based Jain calendar feed.
+  app.get("/calendar", async () => {
+    const { data, error } = await serviceClient
+      .from("calendar_events")
+      .select("id, title, description, event_date")
+      .order("sort_order", { ascending: true });
+    assertNoDbError(app, error, "load calendar events");
+
+    const events: CalendarEvent[] = (data ?? []).map((row) => ({
+      id: row.id as string,
+      title: row.title as string,
+      description: row.description as string,
+      date: (row.event_date as string | null) ?? undefined,
+    }));
+    return { events };
+  });
+
+  // Today's significance (added 2026-09-14) — a real occasion wins if
+  // `calendar_events.event_date` matches today (currently always empty —
+  // TODO (integration): populate once a Tithi-based calendar source is
+  // chosen, REVIEW.md §4); otherwise a rotating practical "how to live
+  // today" tip, same rotation shape as GET /wisdom/thought (for_date pin >
+  // epoch-day mod pool size).
+  app.get("/calendar/today", async () => {
+    const today = new Date().toISOString().slice(0, 10); // UTC date
+
+    const occasionRes = await serviceClient
+      .from("calendar_events")
+      .select("id, title, description, event_date")
+      .eq("event_date", today)
+      .order("sort_order", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    assertNoDbError(app, occasionRes.error, "load today's occasion");
+    if (occasionRes.data) {
+      const payload: TodaysSignificance = {
+        occasion: {
+          id: occasionRes.data.id as string,
+          title: occasionRes.data.title as string,
+          description: occasionRes.data.description as string,
+          date: occasionRes.data.event_date as string,
+        },
+        guidance: null,
+      };
+      return payload;
+    }
+
+    const pinned = await serviceClient
+      .from("daily_guidance")
+      .select("title, text")
+      .eq("for_date", today)
+      .maybeSingle();
+    assertNoDbError(app, pinned.error, "load daily guidance");
+    if (pinned.data) {
+      return { occasion: null, guidance: pinned.data } satisfies TodaysSignificance;
+    }
+
+    const pool = await serviceClient
+      .from("daily_guidance")
+      .select("title, text")
+      .eq("active", true)
+      .is("for_date", null)
+      .order("sort_order", { ascending: true });
+    assertNoDbError(app, pool.error, "load daily guidance");
+    const rows = pool.data ?? [];
+    if (rows.length === 0) return { occasion: null, guidance: null } satisfies TodaysSignificance;
+
+    const epochDay = Math.floor(Date.now() / 86_400_000);
+    return { occasion: null, guidance: rows[epochDay % rows.length] } satisfies TodaysSignificance;
+  });
+};
+
+export default calendarRoutes;

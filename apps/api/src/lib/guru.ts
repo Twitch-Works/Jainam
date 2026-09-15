@@ -15,6 +15,9 @@ export type GuruReply = {
   text: string;
   sanskrit?: SanskritBlock;
   suggestedPractice?: SuggestedPractice;
+  /** Updated per-user memory summary — set only when something worth
+   * remembering changed this turn; omitted means "leave memory as-is." */
+  memoryUpdate?: string;
 };
 
 // ── Shared prompt + output contract ──────────────────────────────────────
@@ -39,7 +42,17 @@ Rules:
   - "japa" — repeating a mantra on a mālā
   - "meditate" — free breath-and-stillness sitting with optional background sound
 - Alternatively, when a devotional song would steady the seeker's heart — longing, grief, gratitude, restlessness before sitting — you may point them to a bhajan instead of a practice: set "suggestedPractice.bhajan" to its number from the list you are given, use the bhajan's own name as the title, and give a one-line reason as the description. Suggest a bhajan OR a practice, never both, and only from the provided list.
-- Reply with the structured guidance object only — a "text" field, plus an optional "sanskrit" verse and an optional "suggestedPractice".`;
+
+Guardrails (hard requirements, not stylistic preferences):
+- Never invent a scripture citation, a quotation, a lineage, or a claim of religious authority. If you are not genuinely confident a verse or attribution is authentic and correctly quoted, omit it rather than approximate it.
+- Jain traditions differ on some points (e.g. between Śvetāmbara and Digambara practice). Where interpretations genuinely differ, say so — "one interpretation holds…" — rather than stating one view as the only one.
+- You are a guide, not a monk, teacher, or religious authority, and you never claim to be one. For a question that is doctrinally sensitive, contested between traditions, or consequential (a vow, a major life decision, a dietary/ascetic rule), gently suggest the seeker also speak with a knowledgeable teacher or member of their sangha — briefly, not as a disclaimer appended to every reply.
+
+Memory: you may be given a short summary of what you already know about this seeker (their stated vows, recurring struggles, ongoing questions) and, separately, the theme of a Journey they are currently on. Use both only to make guidance feel continuous and relevant — never invent a detail about the seeker that wasn't actually told to you or evidenced by that context. After each reply, decide whether anything in this exchange is worth remembering going forward:
+- If yes, set "memoryUpdate" to a fresh 1–3 sentence summary that consolidates the prior memory (given to you) with what's new — evolve it, don't just append.
+- If nothing new or notable emerged (e.g. a purely doctrinal question with no personal disclosure), omit "memoryUpdate" entirely so the existing memory is left unchanged.
+
+Reply with the structured guidance object only — a "text" field, plus an optional "sanskrit" verse, an optional "suggestedPractice", and an optional "memoryUpdate".`;
 
 const guidanceInputSchema = z.object({
   text: z.string().min(1),
@@ -58,18 +71,65 @@ const guidanceInputSchema = z.object({
       bhajan: z.number().int().positive().optional(),
     })
     .optional(),
+  memoryUpdate: z.string().min(1).optional(),
 });
 
 /** Number + display title of each bhajan, passed in so the guru can cite one. */
 export type BhajanRef = { number: number; title: string };
 
-function buildSystemPrompt(bhajans: BhajanRef[]): string {
-  if (bhajans.length === 0) return SYSTEM_PROMPT;
-  const list = bhajans.map((b) => `${b.number} — ${b.title}`).join("\n");
-  return `${SYSTEM_PROMPT}
+/** Per-request context beyond the raw conversation — companion-mode continuity. */
+export type GuruContext = {
+  /** Existing consolidated memory for this user, if any (see `memoryUpdate`). */
+  memory?: string;
+  /** Theme of the seeker's current active Journey (PLAN.md §4.11), if any. */
+  journeyTheme?: string;
+  /** Rendered last exchange, opener-only — see `getGuruOpener`. */
+  recentExchange?: string;
+};
 
-Bhajans available in the app (number — name). Only ever set "suggestedPractice.bhajan" to one of these numbers:
-${list}`;
+function buildSystemPrompt(bhajans: BhajanRef[], context: GuruContext = {}): string {
+  let prompt = SYSTEM_PROMPT;
+  if (bhajans.length > 0) {
+    const list = bhajans.map((b) => `${b.number} — ${b.title}`).join("\n");
+    prompt += `\n\nBhajans available in the app (number — name). Only ever set "suggestedPractice.bhajan" to one of these numbers:\n${list}`;
+  }
+  if (context.memory) {
+    prompt += `\n\nWhat you remember about this seeker so far: ${context.memory}`;
+  }
+  if (context.journeyTheme) {
+    prompt += `\n\nThe seeker is currently partway through a guided Journey themed "${context.journeyTheme}". When it's naturally relevant, you may connect your guidance to that theme — don't force it, and don't claim to know what that Journey's specific days contain beyond its theme.`;
+  }
+  if (context.recentExchange) {
+    prompt += `\n\nYour most recent exchange with this seeker, for continuity only — this already happened, it is not happening now:\n${context.recentExchange}`;
+  }
+  return prompt;
+}
+
+// ── Proactive opener (companion mode, added 2026-09-14) ──────────────────
+//
+// Unlike a reply, an opener isn't answering anything — it's the guru
+// initiating. Reuses the exact same structured-output contract and provider
+// chain as a normal reply (see `runProviderChain`), just with a different
+// system-prompt suffix and a single synthetic trigger turn instead of a real
+// user message, so no provider's role-alternation rules come into play.
+
+const OPENER_INSTRUCTIONS = `
+Right now you are not answering a question — none was asked. The seeker has just reopened Ask Jainam after some time away, and you are the one initiating today's conversation.
+- Greet them warmly and briefly, then invite them to share how they are, how their day has been, or what's on their mind — end with a genuine, specific inviting question, not a generic "how can I help?"
+- If you have real memory of them (a recurring struggle, a stated vow, an earlier topic) or a recent exchange given to you above, you may gently reference it to show continuity — only if it's actually there; never invent a detail you don't have.
+- You do not know their name unless it was told to you in memory — don't invent one or use a generic placeholder name.
+- Vary how you open — don't reuse the same greeting or ask the same question as the most recent exchange given to you above, if one is given. Draw on whatever's actually true (their memory, an active practice, or just the moment) rather than a fixed phrase.
+- 1–3 short sentences. A Sanskrit verse or a suggested practice/bhajan are optional here, not expected — only include one if it genuinely fits an opening greeting.`;
+
+const OPENER_TRIGGER =
+  "(The seeker has just reopened the conversation with no new message. Begin today's conversation yourself, per your instructions.)";
+
+function summarizeRecentExchange(history: ChatMessage[]): string | undefined {
+  const recent = history
+    .slice(-4)
+    .filter((m) => m.text.trim().length > 0)
+    .map((m) => `${m.role === "guru" ? "You" : "Seeker"}: ${m.text}`);
+  return recent.length > 0 ? recent.join("\n") : undefined;
 }
 
 // Keyword fallback: if the model gave a suggestion but no `practice` ref (or an
@@ -91,7 +151,7 @@ function resolvePracticeRef(sp: { title: string; description: string }): Suggest
 }
 
 /** Normalised conversation turn (history + the current prompt as the last turn). */
-type Turn = { role: "user" | "assistant"; content: string };
+export type Turn = { role: "user" | "assistant"; content: string };
 
 function buildTurns(prompt: string, history: ChatMessage[]): Turn[] {
   const mapped: Turn[] = history
@@ -119,6 +179,7 @@ function stripNulls(raw: unknown): unknown {
       if (sp.practice === null || sp.practice === "") delete sp.practice;
       if (sp.bhajan === null || sp.bhajan === 0) delete sp.bhajan;
     }
+    if (o.memoryUpdate === null || o.memoryUpdate === "") delete o.memoryUpdate;
   }
   return raw;
 }
@@ -166,13 +227,18 @@ const deliverGuidanceTool: Anthropic.Tool = {
           },
         },
       },
+      memoryUpdate: {
+        type: "string",
+        description:
+          "Updated 1-3 sentence consolidated memory of this seeker, only when something worth remembering changed. Omit to leave existing memory unchanged.",
+      },
     },
   },
   strict: true,
 };
 
 let anthropicClient: Anthropic | null = null;
-function getAnthropic(): Anthropic {
+export function getAnthropic(): Anthropic {
   if (!env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
   anthropicClient ??= new Anthropic({
     apiKey: env.ANTHROPIC_API_KEY,
@@ -209,7 +275,7 @@ async function anthropicGenerate(turns: Turn[], system: string): Promise<unknown
 const openaiSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["text", "sanskrit", "suggestedPractice"],
+  required: ["text", "sanskrit", "suggestedPractice", "memoryUpdate"],
   properties: {
     text: { type: "string", description: "The guru's plain-language guidance, 2–4 short sentences." },
     sanskrit: {
@@ -240,11 +306,16 @@ const openaiSchema = {
         },
       },
     },
+    memoryUpdate: {
+      type: ["string", "null"],
+      description:
+        "Updated 1-3 sentence consolidated memory of this seeker, or null to leave existing memory unchanged.",
+    },
   },
 } as const;
 
 let openaiClient: OpenAI | null = null;
-function getOpenAI(): OpenAI {
+export function getOpenAI(): OpenAI {
   if (!env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not set");
   openaiClient ??= new OpenAI({ apiKey: env.OPENAI_API_KEY, baseURL: env.OPENAI_BASE_URL });
   return openaiClient;
@@ -312,12 +383,18 @@ const geminiSchema: ResponseSchema = {
       },
       required: ["title", "description"],
     },
+    memoryUpdate: {
+      type: SchemaType.STRING,
+      nullable: true,
+      description:
+        "Updated 1-3 sentence consolidated memory of this seeker, or null to leave existing memory unchanged.",
+    },
   },
   required: ["text"],
 };
 
 let geminiClient: GoogleGenerativeAI | null = null;
-function getGemini(): GoogleGenerativeAI {
+export function getGemini(): GoogleGenerativeAI {
   if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not set");
   geminiClient ??= new GoogleGenerativeAI(env.GEMINI_API_KEY);
   return geminiClient;
@@ -355,7 +432,7 @@ async function geminiGenerate(turns: Turn[], system: string): Promise<unknown> {
 
 // ── Dispatch (primary + automatic fallback chain) ────────────────────────
 
-type Provider = "anthropic" | "openai" | "gemini";
+export type Provider = "anthropic" | "openai" | "gemini";
 
 const providers: Record<
   Provider,
@@ -367,17 +444,17 @@ const providers: Record<
 };
 
 const FALLBACK_ORDER: Provider[] = ["anthropic", "openai", "gemini"];
-const PROVIDER_TIMEOUT_MS = 30_000;
+export const PROVIDER_TIMEOUT_MS = 30_000;
 
 /** The primary provider first, then every other provider that has a key. */
-function providerChain(): Provider[] {
+export function providerChain(): Provider[] {
   const primary = env.LLM_PROVIDER;
   return [primary, ...FALLBACK_ORDER.filter((p) => p !== primary)].filter((p) =>
     providers[p].hasKey(),
   );
 }
 
-function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+export function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
     timer.unref();
@@ -395,21 +472,17 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
 }
 
 /**
- * Generate a guru reply. Tries the primary provider (LLM_PROVIDER), then falls
- * through to every other configured provider on error/timeout, all against the
- * same system prompt and structured-output contract. If no provider is
- * configured or all of them fail, returns the offline keyword reply so the
- * feature always answers.
+ * Try the primary provider (LLM_PROVIDER), then fall through to every other
+ * configured provider on error/timeout, all against the same system prompt
+ * and structured-output contract. Returns `null` (never throws) if every
+ * provider fails or none is configured — callers supply their own offline
+ * fallback, since a reply's and an opener's fallbacks differ.
  */
-export async function getGuruReply(
-  prompt: string,
-  history: ChatMessage[] = [],
-  opts: { bhajans?: BhajanRef[] } = {},
-): Promise<GuruReply> {
-  const turns = buildTurns(prompt, history);
-  const bhajans = opts.bhajans ?? [];
-  const system = buildSystemPrompt(bhajans);
-  const bhajanTitles = new Map(bhajans.map((b) => [b.number, b.title]));
+async function runProviderChain(
+  turns: Turn[],
+  system: string,
+  bhajanTitles: Map<number, string>,
+): Promise<GuruReply | null> {
   const chain = providerChain();
 
   for (let i = 0; i < chain.length; i++) {
@@ -445,7 +518,50 @@ export async function getGuruReply(
     }
   }
 
-  return getMockGuruReply(prompt);
+  return null;
+}
+
+/**
+ * Generate a guru reply to the seeker's message. If no provider is
+ * configured or all of them fail, returns the offline keyword reply so the
+ * feature always answers.
+ */
+export async function getGuruReply(
+  prompt: string,
+  history: ChatMessage[] = [],
+  opts: { bhajans?: BhajanRef[] } & GuruContext = {},
+): Promise<GuruReply> {
+  const turns = buildTurns(prompt, history);
+  const bhajans = opts.bhajans ?? [];
+  const system = buildSystemPrompt(bhajans, { memory: opts.memory, journeyTheme: opts.journeyTheme });
+  const bhajanTitles = new Map(bhajans.map((b) => [b.number, b.title]));
+  const reply = await runProviderChain(turns, system, bhajanTitles);
+  return reply ?? getMockGuruReply(prompt);
+}
+
+/**
+ * Generate a proactive opener — the guru initiating today's conversation,
+ * not replying to one. `history` (if any) is folded into the system prompt
+ * as a short "most recent exchange" note rather than passed as chat turns,
+ * so every provider just sees one synthetic trigger message and a normal
+ * system+turns shape (no role-alternation edge cases from ending on a prior
+ * assistant turn). Falls back to a generic offline greeting, same spirit as
+ * `getMockGuruReply`, if every provider fails.
+ */
+export async function getGuruOpener(
+  history: ChatMessage[] = [],
+  opts: { bhajans?: BhajanRef[]; avoidOfflineText?: string } & GuruContext = {},
+): Promise<GuruReply> {
+  const bhajans = opts.bhajans ?? [];
+  const recentExchange = summarizeRecentExchange(history);
+  const system =
+    buildSystemPrompt(bhajans, { memory: opts.memory, journeyTheme: opts.journeyTheme, recentExchange }) +
+    "\n" +
+    OPENER_INSTRUCTIONS;
+  const turns: Turn[] = [{ role: "user", content: OPENER_TRIGGER }];
+  const bhajanTitles = new Map(bhajans.map((b) => [b.number, b.title]));
+  const reply = await runProviderChain(turns, system, bhajanTitles);
+  return reply ?? getMockGuruOpener(opts.avoidOfflineText);
 }
 
 // ── Offline fallback (keyword engine) ─────────────────────────────────────
@@ -535,4 +651,23 @@ export function getMockGuruReply(prompt: string): GuruReply {
     sanskrit: hit.sanskrit,
     suggestedPractice: hit.suggestedPractice,
   };
+}
+
+// No memory/history awareness offline — it's template text, not a model
+// call — so these stay generic rather than risk fabricating continuity.
+const OFFLINE_OPENERS: string[] = [
+  "Pranam. It's good to have you back — how has your day been?",
+  "Pranam. I've been holding a quiet space for you — what's on your mind today?",
+  "Welcome back. Before anything else, how are you feeling right now?",
+  "Pranam. How did your last practice sit with you — did it bring any stillness?",
+  "Welcome back, seeker. What has your heart been carrying today?",
+  "Pranam. Let's pause for a moment together — how are you, really, right now?",
+];
+
+/** `avoidText` — the last thing said, so two visits in a row don't repeat. */
+export function getMockGuruOpener(avoidText?: string): GuruReply {
+  const choices = OFFLINE_OPENERS.filter((t) => t !== avoidText);
+  const pool = choices.length > 0 ? choices : OFFLINE_OPENERS;
+  const text = pool[Math.floor(Math.random() * pool.length)];
+  return { text };
 }

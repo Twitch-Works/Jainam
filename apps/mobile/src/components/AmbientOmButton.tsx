@@ -9,6 +9,10 @@ import { colors, radius } from "@/theme";
  * Floating control for the ambient Oṃ hum — sits bottom-right over every screen
  * from the auth screen onward (hidden during onboarding). Tap to mute/unmute;
  * struck-through speaker = muted by the user.
+ *
+ * On Ask Jainam specifically, bottom-right sits directly over the message
+ * input's send button, so it moves to the top-right there instead — see
+ * `LanguageButton`, which stacks with it and needs the same exception.
  */
 export function AmbientOmButton() {
   const { enabled, suspended, toggle } = useAmbientOm();
@@ -18,6 +22,7 @@ export function AmbientOmButton() {
   if (group === undefined || group === "onboarding") return null;
 
   const inTabs = group === "(tabs)";
+  const isAskJainam = group === "ask-jainam";
 
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
@@ -29,7 +34,9 @@ export function AmbientOmButton() {
         accessibilityLabel={enabled ? "Mute ambient Om" : "Play ambient Om"}
         style={({ pressed }) => [
           styles.fab,
-          { bottom: (inTabs ? 96 : 28) + insets.bottom },
+          isAskJainam
+            ? { top: insets.top + 64 }
+            : { bottom: (inTabs ? 96 : 28) + insets.bottom },
           !enabled && styles.fabMuted,
           suspended && enabled && styles.fabDim,
           pressed && styles.fabPressed,

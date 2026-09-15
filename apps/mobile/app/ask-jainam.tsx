@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +22,7 @@ import { SendIcon, LotusIcon, ChevronRightIcon } from "@/components/icons";
 import { colors, radius, spacing, type } from "@/theme";
 import { useAuth } from "@/lib/auth";
 import { usePersistentDraft } from "@/hooks/usePersistentDraft";
-import { useChatMessages, useSendChatMessage } from "@/hooks/data";
+import { useChatMessages, useRequestAskJainamOpener, useSendChatMessage } from "@/hooks/data";
 
 /** Deep-link a suggested practice to its guided screen. */
 function openPractice(ref: SuggestedPracticeRef) {
@@ -122,10 +122,23 @@ export default function AskJainamScreen() {
   const { user } = useAuth();
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useChatMessages();
   const send = useSendChatMessage();
+  const opener = useRequestAskJainamOpener();
   const [draft, setDraft] = usePersistentDraft(`ask-jainam-draft:${user?.id ?? "anon"}`);
 
   // Newest → oldest, ready for the inverted list (newest sits at the bottom).
   const messages = data?.pages.flatMap((p) => p.messages) ?? [];
+
+  // Ask once history has actually loaded (so the opener has a real cache to
+  // prepend onto, not a fabricated first page) — the server no-ops for a
+  // brand-new user or one who's already chatted today, so this is safe to
+  // fire on every visit. Guarded to run at most once per screen visit.
+  const askedForOpener = useRef(false);
+  useEffect(() => {
+    if (!data || askedForOpener.current) return;
+    askedForOpener.current = true;
+    opener.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire once when history first arrives
+  }, [data]);
 
   function handleSend() {
     const text = draft.trim();
@@ -169,7 +182,7 @@ export default function AskJainamScreen() {
           keyboardShouldPersistTaps="handled"
           onEndReached={loadOlder}
           onEndReachedThreshold={0.4}
-          ListHeaderComponent={send.isPending ? <TypingBubble /> : null}
+          ListHeaderComponent={send.isPending || opener.isPending ? <TypingBubble /> : null}
           ListFooterComponent={
             isFetchingNextPage ? (
               <ActivityIndicator color={colors.goldDeep} style={styles.olderSpinner} />

@@ -1,0 +1,10 @@
+{
+  "claude-plugins-official": {
+    "source": {
+      "source": "github",
+      "repo": "anthropics/claude-plugins-official"
+    },
+    "installLocation": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/~/.claude-profiles/me/plugins/marketplaces/claude-plugins-official",
+    "lastUpdated": "2026-09-13T13:37:19.668Z"
+  }
+}

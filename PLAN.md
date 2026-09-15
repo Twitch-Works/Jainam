@@ -23,6 +23,68 @@ questions" at the end.
 - **Tone:** Pure · Peaceful · Mindful · Minimal. Warm, unhurried, sacred —
   never gamified-loud, never cluttered.
 
+## 1a. Strategic repositioning (added 2026-09-13)
+
+**Source:** two external product-strategy reviews commissioned by the user
+(`jainam-app-strategy.pdf` and `Jainam_Product_Experience_Monetization_Blueprint.pdf`,
+not checked into the repo) reached the same core diagnosis independently.
+Their substance is folded into this plan below; this subsection is the
+executive summary, §3/§4/§5/§6 carry the concrete spec changes.
+
+**Diagnosis:** the shipped app (Phases 0–5.6) is a well-built **checklist
+app wearing a spiritual skin** — Home is a static tile menu (tap a tile →
+do it → return to Home), structurally identical to a generic habit
+tracker. Nothing about the flow is *responsive to who the user is, what
+day it is on the Jain calendar, or where they are on a real spiritual
+path* — which is exactly what a $9.99/month subscription needs to justify
+itself against free alternatives (a PDF of scripture, a YouTube pravachan).
+
+**New positioning:** *Jainam is a private, beautifully guided space for
+practising Jain wisdom in everyday life — through rituals, reflection,
+philosophy, sound, and small moments of inner transformation.* Not a
+digital puja book, not a generic meditation-app skin, not a religious
+content archive.
+
+- **Category:** premium Jain spiritual companion for modern daily life.
+- **Primary promise:** open Jainam whenever you need clarity, stillness,
+  forgiveness, perspective, or connection with Jain wisdom.
+- **Core loop:** Arrive → receive a personally relevant moment → practise
+  → reflect → see progress → return tomorrow.
+- **Commercial model:** freemium subscription is the core, predictable
+  revenue engine; dana (donation) is a secondary, values-aligned layer on
+  top — never the primary engine (see §4.12).
+- **Initial market (US iOS launch):** three segments, prioritized in this
+  order — (1) **diaspora young professionals** (~25–45, digitally fluent,
+  high willingness to pay, the initial beachhead), (2) **Jain parents and
+  families** (family-mode hook, medium–high willingness to pay, but
+  deferred — see Phase 12), (3) **spiritually curious non-monastics**
+  (needs strong onboarding/translation of concepts, medium willingness to
+  pay).
+
+**What changes structurally (detailed in §3/§4/§6 below):**
+1. Static Home → a calendar-aware, journey-aware **"Today" screen** that
+   computes one primary recommendation instead of presenting four equal
+   tiles (§4.1, Phase 7).
+2. Standalone practice tiles → **named multi-day Journeys** with a daily
+   reflection prompt, replacing "Sadhana" as the organizing principle
+   (§4.11, Phase 7). Individual practices (Meditate, Chant, Pratikraman)
+   stay reachable standalone for users who just want the ritual.
+3. Ask Jainam Q&A box → a **companion with persistent memory** — proactive
+   check-ins, continuity across sessions, explicit AI guardrails against
+   inventing scripture (§4.2 companion-mode addendum, Phase 8).
+4. Generic XP/Sadhak-Level bar → progress grounded in **actual Jain
+   concepts** (a simplified Gunasthana ladder), reflections surfaced as a
+   private journal (§4.7 addendum, Phase 9).
+5. No monetization → **subscription-first freemium**, paywall shown only
+   after the user completes one genuinely valuable free experience, never
+   on first open (§4.12, Phase 10).
+
+**Open synthesis decisions flagged for confirmation** — the two source
+strategy docs proposed slightly different tab structures and pricing;
+where they disagreed, the smallest-deviation-from-current-IA option was
+picked so Phase 7 doesn't also require a full nav rebuild. See §9 items 6–9
+for exactly what was decided and what still needs the user's sign-off.
+
 ## 2. Design system (exact values — do not approximate)
 
 ### 2.1 Color palette
@@ -102,17 +164,35 @@ lockup (mark + wordmark + tagline) on splash/onboarding only.
 
 ## 3. Information architecture
 
-**Bottom tab bar (5 tabs):** Home · Sadhana · Library · Insights · Profile
+**Current, shipped (Phases 0–5.6):** Home · Sadhana · Library · Insights ·
+Profile.
+
+**Planned, intention-first (Phase 7+, added 2026-09-13):** the two source
+strategy docs each proposed a revised nav — doc A: Today · Journeys · Ask
+Jain · Library · Insights ("My Path") · Profile (6 items); doc B: Today ·
+Practise · Explore · Journey · You (5 items, AI folded into Today rather
+than its own tab). **Synthesis decision** (flagged in §9 item 6 for
+confirmation): keep a **5-tab bar** — renaming rather than adding a tab
+keeps Phase 7 a rename+reorg instead of a full nav rebuild, and Ask
+Jainam already works well as a pushed companion screen with a persistent
+entry point (it doesn't need its own tab slot to be prominent):
+
+**Bottom tab bar (5 tabs, Phase 7):** Today (renamed from Home) ·
+Journeys (renamed/reorganized from Sadhana — §4.11) · Library · My Path
+(renamed from Insights — §4.7 addendum) · Profile
 
 **Pushed/stacked screens (not in the tab bar):**
-- Ask Jainam (from Home quick action, or a persistent entry point)
-- Daily Pratikraman (from Home quick action, or from Sadhana list)
+- Ask Jainam (from Today's hero/persistent entry point — elevated
+  prominence per Phase 8, not just a quick-action tile)
+- Daily Pratikraman (from Today, or from the Journeys list)
 - Kundli / Jain Jyotish (from Profile "Explore" or its own entry point)
-- Jain Calendar (from Profile "Explore" or Home)
+- Jain Calendar (from Profile "Explore" or Today)
 
 Every screen shares the same shell: cream background, safe-area padding,
 consistent header pattern (Playfair Display title + Inter subtitle, back
-chevron on pushed screens).
+chevron on pushed screens). This shell and the underlying tokens (§2)
+don't change — the pivot is behavioral/structural, not a visual-language
+reset per both source docs ("preserve the calm, add life").
 
 ---
 
@@ -153,6 +233,13 @@ whenever another audio surface is playing (meditation ambience, a bhajan) via
 `useSuspendAmbientOm(active)`, and resumes afterwards.
 
 Onboarding copy + both (synthesised) Oṃ tones are flagged in REVIEW.md §14.
+
+**Exception (2026-09-15):** on Ask Jainam specifically, bottom-right sits
+directly over the message input's send button, so `AmbientOmButton` (and
+`LanguageButton`, §4.0c) move to the **top-right** there instead, same
+relative stacking order — both components check `useSegments()[0] ===
+"ask-jainam"` for the exception. Every other screen keeps the bottom-right
+placement described above.
 
 ### 4.0c Content language toggle (global, added 2026-09-07)
 
@@ -232,6 +319,107 @@ completion logs a `meditation` session (§4.7). **Audio files are not yet
 sourced — every track's URL is null, so it currently runs as a silent
 timer** (REVIEW.md §9).
 
+**Planned (Phase 7, added 2026-09-13): "Today" redesign.** The layout
+above (4 equal quick-action tiles, one static suggested practice) is the
+exact pattern both strategy reviews flagged as the core structural
+weakness — it reads as a dashboard, not a daily invitation. Replace it
+with a screen that computes **one primary recommendation per day**:
+
+1. Greeting + date (keep "Pranam 🙏" tone) + the ambient Oṃ / language
+   buttons stay as-is (§4.0b/4.0c).
+2. **Intent picker** (new): 4–5 quiet one-word choices — Stillness,
+   Forgiveness, Clarity, Gratitude, Strength — tapping one biases that
+   day's recommendation and Ask Jainam's opening prompt. **As of
+   2026-09-16, each of the 5 intents has a real matching Journey (theme ==
+   intent, exact match)**, so the suggested-journey card actually changes
+   per intent instead of always falling back to the first journey — see
+   §4.11's launch-journey list.
+3. **Adaptive hero card** (replaces the static gold-gradient hero),
+   priority order:
+   a. A Jain-calendar observance today (Paryushan, Ekādashī, a
+      fasting-significant tithi) — leads with that, not a generic
+      practice. **Blocked on §9 item 4** (no real Tithi data source yet)
+      — until resolved, this tier of the priority list is unreachable and
+      the hero falls through to (b)/(c).
+   b. The next unfinished day in the user's **active Journey** (§4.11) —
+      "Continue: Day 4 of 7 — Aparigraha."
+   c. Fallback: today's "Thought of the Day" (existing §4.1 item 5,
+      unchanged) + a suggested Journey to start.
+4. **Ask Jainam entry point**: promoted out of the quick-actions row into
+   its own card on Today — "Your daily companion" with a one-line
+   proactive prompt when one exists (Phase 8), otherwise "Ask anything."
+5. **"More ways to connect"** — the current 4-tile quick-actions row
+   (Meditate/Pratikraman/Ask Jainam/Chant) moves here, below the fold,
+   demoted from primary to secondary. Existing routes/mechanics (§4.1
+   above) don't change, only their position and visual weight.
+6. Seasonal/editorial module (new): a curated card for an upcoming
+   festival or the currently-active flagship Journey's theme.
+
+This does **not** replace or invalidate the shipped Home screen above —
+it's the Phase 7 target. Implement additively: the existing routes
+(`/meditate`, `/pratikraman`, `/ask-jainam`, `/sadhana/japa`) and their
+mechanics are reused, not rebuilt.
+
+**Extended (2026-09-14, user request): journey insight + a calendar
+significance card.** The user asked for Today to give real insight into
+"their Jain journey — what they've done, what's next, how they can move
+toward the path of Jainism," plus a section on today's Jain-calendar
+significance (an auspicious-day notice, or guidance for an ordinary day).
+Built:
+
+- **Hero enrichment**: the active-Journey hero (item 3b above) now shows
+  the day's actual content — "Aparigraha, Day 3 of 7" as the heading, the
+  day's own title (e.g. "Letting a Small Thing Go") as the subtitle, and a
+  "Begin, {duration}" button using the day's underlying practice's real
+  duration — not just a bare day count.
+- **Streak badge**: next to the greeting (which now uses the user's real
+  name via `useMe()` — "Pranam, {name}"), a flame badge shows the count of
+  the last 7 days with any logged practice (from `useInsights()`
+  consistency data). Labelled/announced as "N practice days this week," not
+  a precise contiguous-day streak, since the underlying data is a 7-day
+  weekday array, not actual dates — overclaiming streak precision from
+  that shape would be dishonest.
+- **"Your Path" card** (new): Sadhak level + XP progress bar (same data
+  Profile already shows) plus three compact lifetime stats (meditation
+  minutes, Pratikramaṇa sessions, mantras chanted), tapping through to
+  Insights. This is the "what you've done" half of the request.
+- **"Today's Significance" card** (new): a real Jain-calendar occasion for
+  today if a curated `calendar_events.event_date` matches (still unused —
+  §9 item 4 remains unresolved); **else, updated 2026-09-15**, the same
+  LLM providers Ask Jainam uses are asked directly whether today is a known
+  Jain observance, via `getJainCalendarSignificance()`
+  (`apps/api/src/lib/jainCalendar.ts`) — a deliberate stopgap for §9 item 4
+  rather than a real Tithi engine, reusing the AI infrastructure already
+  built for Phase 8 per user request. A detected festival is returned as-is
+  (not cached, so a bad guess self-corrects next request — see REVIEW.md
+  §16 on why this is the single highest hallucination-risk item in the
+  app); a "living today" guidance answer is cached into `daily_guidance`
+  for the rest of that day. If every provider fails, falls back to the
+  hand-seeded rotating `daily_guidance` pool so the card never shows
+  empty. `GET /api/calendar/today?date=` takes the seeker's **local**
+  calendar date (device timezone) so "today" matches their actual day, not
+  server UTC. **Tappable, updated 2026-09-16:** an occasion links to Jain
+  Calendar (§4.9); a guidance tip carrying a `practiceRef` (same
+  `SuggestedPracticeRef` set Ask Jainam's suggestions use — §4.2) links to
+  that practice's guided session. A tip with no fitting practice stays
+  non-interactive rather than a dead chevron — see REVIEW.md §16.
+- The reference design the user shared used a dark navy card style;
+  **kept the existing light cream/gold palette instead** — PLAN.md §2/§4.8
+  explicitly locks the app to light-only unless dark mode is separately
+  requested, so only the layout/information-hierarchy ideas (prominent
+  practice-of-the-day card, streak badge, condensed progress section) were
+  adopted, not the color scheme. Flagged, not silently decided either way.
+
+**Reordered (2026-09-15, user request, after seeing the built screen):**
+"Your Path" moves to the top of the content, above the practice-of-the-day
+hero, and takes the same three-stop gold gradient background the hero
+uses (`colors.goldLight → gold → goldDeep`) instead of a plain white card
+— text/progress-bar colors inside it switch to cream/ink for contrast
+against that background, matching the hero's own convention. The
+practice-of-the-day hero stays gold too, directly beneath it; order is
+now Your Path → Today's practice → Today's Significance → Thought of the
+Day → (suggested Journey / Ask Jainam companion / quick actions / ...).
+
 ### 4.2 Ask Jainam (AI guru chatbot)
 
 **Purpose:** Conversational spiritual guidance grounded in Jain scripture,
@@ -298,6 +486,88 @@ Uttarādhyayana … — in a warm, concise guru voice) and one structured-output
 contract, so the reply always keeps the `{ text, sanskrit?, suggestedPractice? }`
 shape and `getGuruReply()` stays the only seam. Needs a quality eval —
 REVIEW.md §2a.
+
+**Planned (Phase 8, added 2026-09-13): companion mode.** Both strategy
+reviews independently flagged the same gap — Ask Jainam currently resets
+each session; it should read as a companion the user returns to, not a
+search bar:
+
+- **Persistent memory across sessions.** Summarize (not raw-store) the
+  user's stated vows, recurring struggles, and question themes into a
+  per-user memory record the system prompt is given each turn, so answers
+  compound instead of resetting. New data: a `guru_memory` table/column
+  (one evolving summary per user, updated after each exchange) —
+  implementation detail TBD at build time, not specified here.
+- **Proactive daily check-in.** Once a day, if the user hasn't opened Ask
+  Jainam, surface a one-line prompt on Today (§4.1) referencing something
+  concrete — a skipped practice, an unfinished Journey day, a theme from
+  a past reflection (e.g. "You skipped Samayik yesterday — want to talk
+  about what got in the way?"). Needs a server-side job/cron; not a
+  client-only feature.
+- **Contextual scripture, not just Q&A.** When relevant, the reply should
+  connect scripture to something the user mentioned that day (their
+  chosen Journey theme, a logged reflection) rather than only answering
+  isolated doctrine questions.
+- **AI guardrails (hard requirement, not a nice-to-have):** never invent
+  scripture, quotations, lineages, or religious authority; don't issue
+  definitive rulings where sectarian interpretations differ — prefer "one
+  interpretation is…" phrasing; every doctrinal claim should be
+  labelled source vs. interpretation; provide a "verify with a qualified
+  Jain scholar/teacher" pathway for sensitive questions. These extend
+  (don't replace) the existing `SYSTEM_PROMPT` contract in
+  `apps/api/src/lib/guru.ts` and the REVIEW.md §2a eval — a quality eval
+  before Phase 8 ships should explicitly test for guardrail violations,
+  not just tone/doctrine.
+- Existing mechanics (provider fallback chain, structured-output
+  contract, inverted-list paging, suggested-practice/bhajan tiles) are
+  unchanged and are the foundation companion mode builds on top of.
+
+**Extended (2026-09-14, user request): in-chat proactive opener.** The
+2026-09-13 build above covers persistent memory, a one-line check-in *card
+on Today*, and guardrails, but Ask Jainam itself still only ever spoke when
+spoken to — "like a manual chatbot where users just talk." Added: when a
+**returning** seeker (someone with real prior chat history, not just the
+seed conversation) opens Ask Jainam for the first time that UTC day, the
+guru proactively opens the conversation itself — greeting them, inviting
+them to share how they are/their day, and gently referencing real memory
+or the last exchange when it has any — *before* they type anything.
+- `getGuruOpener()` (`apps/api/src/lib/guru.ts`) reuses the exact same
+  structured-output contract and provider-fallback chain as a normal reply
+  (`runProviderChain()`, factored out of `getGuruReply()`), with an
+  opener-specific system-prompt suffix and a single synthetic trigger turn
+  instead of a real user message — recent history is folded into the
+  system prompt as a rendered "most recent exchange" note rather than
+  passed as chat turns, so no provider's role-alternation rules are at
+  risk. Offline fallback: `getMockGuruOpener()`, a small set of generic
+  template greetings (no memory access — it's not a model call).
+- `POST /api/ask-jainam/opener` (auth) — persisted as a normal
+  `chat_messages` row (via the same `guruReplyRow()` shape `POST /messages`
+  uses) and can update `guru_memory` like any other reply. A no-op
+  (`opener: null`) for a brand-new user (their seed conversation already
+  serves as the opener).
+  **Gating loosened 2026-09-16 (user request: "as soon as user opens it,
+  it should promptly ask... it can be random but not repeated").** Dropped
+  the once-per-UTC-day cap (and the `ask_jainam_openers` tracking table it
+  needed — migration `20260916000000` drops it) in favor of a simple
+  self-throttling rule: fire whenever it's been `OPENER_COOLDOWN_MS` (30
+  min) since the thread's last message. The opener itself becomes the new
+  "last message," so reopening the screen seconds later naturally sees a
+  very recent last-message and stays quiet — no separate "already asked"
+  state needed. `getMockGuruOpener(avoidText)` and the system prompt's
+  opener instructions both now explicitly avoid repeating the immediately
+  prior greeting, per the "not repeated" half of the request.
+- Mobile: `useRequestAskJainamOpener()` fires once per screen visit, only
+  after `useChatMessages()` has real cached history (so the response has
+  something to prepend onto), and prepends a returned opener into the same
+  inverted-list cache `useSendChatMessage` already uses. The existing
+  `TypingBubble` ("Jainam is reflecting…") now also shows while the opener
+  request is in flight, so the wait doesn't read as a broken/empty screen.
+- This is separate from the Today-screen check-in card above (which stays
+  a cheap, non-LLM, DB-fact-only heuristic) — the opener is a real,
+  memory-aware generated message inside the conversation itself, which is
+  what makes it feel like "an interactive conversation... not just an info
+  pattern" per the request that prompted this. Needs the same eval
+  attention as the rest of companion mode — see REVIEW.md §2a.
 
 ### 4.3 Daily Pratikraman
 
@@ -415,6 +685,16 @@ Scope notes for when we build it:
 - Same completion path: at the target (108 / chosen count) → log a `chant`
   session (§4.7).
 
+**Planned (Phase 7, added 2026-09-13): Sadhana becomes "Journeys."** Both
+strategy reviews flagged the flat practice list ("Anupreksha — 5 min —
+tap to open") as a *utility*, not a *product* — the fix is multi-day
+named journeys with a daily reflection, not a bigger list of standalone
+sessions. This tab is renamed and restructured; see the new §4.11
+"Journeys" spec below for the full detail. Individual practices (this
+section, as built) don't go away — they stay reachable as an "Individual
+practices" section for users who want a single a-la-carte ritual, per
+both reviews' explicit recommendation to keep that on-ramp.
+
 ### 4.5 Wisdom Library
 
 **Purpose:** Scripture, teachings, and core-belief reference material.
@@ -494,6 +774,30 @@ perspective — the "progress dashboard."
 4. Secondary stats list: **Longest Meditation** (e.g. 20 min), **Total
    Steps of Pratikraman** (e.g. 144), **Mantras Chanted** (e.g. 2,160).
 
+**Planned (Phase 9, added 2026-09-13): reframe as "My Path."** Both
+reviews independently flagged the Sadhak Level / XP bar and "Ahimsa
+Score" as reading like a video-game meter with arbitrary weights (the
+exact numbers are already flagged unresolved in REVIEW.md §7). Ground
+progress in real Jain concepts instead of an invented ladder:
+
+- **Gunasthana-based progress** replaces the XP-bar Sadhak Level — a
+  simplified 5-stage rendering of the 14 traditional stages of spiritual
+  purification, so leveling up is a recognized concept in Jain
+  philosophy, not a borrowed game mechanic. Exact stage names/thresholds
+  are a doctrinal decision, not an engineering one — flagged in §9 item 7,
+  needs a knowledgeable pass before the current `['Shravak','Vratdhārī',
+  'Sādhak','Tapasvī','Shraman']` ladder is replaced, not silently swapped.
+- **Journal**: reflections captured at the end of each Journey day (§4.11)
+  surface here as a private, searchable list — this is new content the
+  user generates, not more AI-drafted copy.
+- **Streaks/stats** (the content already built above) stay, but demoted
+  to a secondary, smaller section rather than the primary content of the
+  screen — avoid competitive/gamified framing (no leaderboards, no
+  points language) per both reviews' explicit caution against
+  "childish" gamification of a devotional practice.
+- Section header/tab label changes from "Insights" to "My Path"
+  throughout the app (nav, route naming) when this phase ships.
+
 ### 4.8 Profile
 
 **Purpose:** Identity, spiritual progress level, vows, and settings.
@@ -505,10 +809,19 @@ perspective — the "progress dashboard."
    (e.g. 1,250 / 2,000)
 3. **"My Vows"** — chips for the user's chosen vows (e.g. Ahimsa, Satya,
    Aparigraha)
-4. **"Explore"** section — links out to Jain Calendar, Reminders, etc.
+4. **"Explore"** section — links out to Jain Calendar, the Jain Sthanak
+   Locator (§4.13, added 2026-09-17), Reminders, etc.
 5. **Settings** list: Reminders (on/off), Voice & Language (e.g. Hindi),
    Theme (Light — the app is light-only per the brand; do not build a dark
    mode unless separately requested), Privacy (Manage).
+
+**Deferred (Phase 12 backlog, added 2026-09-13):** both strategy reviews
+propose a "family circle" (share a streak/completed Journey with a parent
+or spouse) and a family subscription plan. Both reviews also independently
+advise sequencing this *after* the core individual subscription validates
+demand — so it's intentionally in the backlog (§6 Phase 12), not Phase 7–10.
+Don't build toward it until the user asks directly, per the repo's
+no-invented-scope rule.
 
 ### 4.9 Jain Calendar
 
@@ -527,6 +840,16 @@ one-line description). Seed content:
 A real Jain-calendar (Tithi-based) data source is required for a shipping
 version — v1 ships with this static seed list plus a clearly visible "View
 Full Calendar" affordance.
+
+**Related (2026-09-14, mechanism updated 2026-09-15):** `GET
+/api/calendar/today` (§4.1 addendum's "Today's Significance" card) checks
+these same `calendar_events` rows for one matching today's date first —
+still inert today (no real curated dates yet) — and will start preferring
+real auspicious-day notices on Today the moment this screen's underlying
+data source question is resolved, with no further engineering needed. Until
+then, that card asks an LLM directly instead of going empty — see the §4.1
+addendum and REVIEW.md §16 for why that's a deliberate stopgap, not a
+substitute for resolving this data-source question properly.
 
 ---
 
@@ -564,6 +887,149 @@ Content is AI/OCR-transcribed and flagged in REVIEW.md §13.
 
 ---
 
+### 4.11 Journeys (planned, added 2026-09-13, Phase 7)
+
+**Purpose:** the premium retention hook both strategy reviews call the
+single highest-leverage change — named, multi-day guided pathways replace
+a single standalone session as the primary unit of content, giving the
+user a reason to return tomorrow instead of a menu to pick from today.
+
+**Original launch journey list (6, per both reviews' recommendation —
+content TBD, AI-drafted structure is a scaffold only, needs the same
+expert-review treatment as everything else in REVIEW.md before shipping as
+authoritative):** Stillness · Ahimsa in Daily Life · Aparigraha ·
+Forgiveness · Mindful Speech · Preparing for Paryushan (timed to the
+Paryushan observance — an 8-day guided arc is the natural length for this
+one specifically). **Shipped (7, as of 2026-09-16):** Stillness ·
+Aparigraha · Preparing for Pratikraman (2026-09-13) · Forgiveness ·
+Clarity · Gratitude · Strength (2026-09-16, added so every Today intent
+chip — item 2 below — has a real matching journey; Clarity/Gratitude/
+Strength aren't from the original 6-item list, they match the intent
+picker's own taxonomy instead). Ahimsa in Daily Life, Mindful Speech, and a
+real Paryushan-tied journey remain unwritten — REVIEW.md §15.
+
+**Layout — Journeys tab (replaces Sadhana as the primary organizing
+screen):**
+1. Header: "Journeys" / a short line naming the organizing idea (paths,
+   not a checklist).
+2. **Active journey(s)** — progress bar + "Day N of M" + the next day's
+   title, tappable to continue.
+3. **Suggested journeys** — by theme, using the launch list above.
+4. **Individual practices** — the existing built practice rows (§4.4),
+   kept as an a-la-carte section beneath the journeys, not removed.
+
+**Per-day flow (a single Journey day), synthesized from both reviews'
+"experience, not a screen" framing:**
+1. Arrival: why this day may help today, duration, an optional intention.
+2. The existing practice mechanics (timer/cue cards, narration, mala
+   counter — §4.4, already built) run unchanged as the day's core content.
+3. **Reflection**: one short prompt at the end (e.g. "What are you
+   willing to release today?"), free-text or voice, saved privately —
+   this is the content that surfaces in My Path's Journal (§4.7 addendum).
+4. Closing: quiet, not a loud success/confetti animation — matches the
+   brand's existing "never gamified-loud" tone (§1).
+5. Next-day gate: the following day's content unlocks the next calendar
+   day (or immediately, TBD — flag as an open question if it comes up
+   during implementation; not decided here).
+
+**Interactions:** starting a journey sets it "active" (one active journey
+on the free tier — see §4.12); Today's hero (§4.1) surfaces the active
+journey's next day as the top recommendation.
+
+**Data needed:** see §5 — new `Journey`, `JourneyDay`,
+`UserJourneyProgress`, `Reflection` types.
+
+### 4.12 Monetization & subscription (planned, added 2026-09-13, Phase 10)
+
+**Purpose:** convert the app from free to a freemium subscription without
+the paywall itself damaging trust — both reviews are emphatic that a
+first-open paywall is the biggest trust-killer in this category.
+
+**Tiers:**
+- **Free:** Today screen, Library browsing, standalone/individual
+  practices (Meditate, Chant, basic Pratikraman), **one active Journey at
+  a time**.
+- **Jainam Plus — $9.99/month or $79.99/year** (synthesis of the two
+  reviews' slightly different numbers; flagged in §9 item 8 for
+  confirmation before billing is wired up): unlimited Journeys, the full
+  Ask Jainam companion (persistent memory + proactive check-ins, §4.2
+  addendum), premium narrated audio, offline downloads, advanced My Path
+  insights. A **founding-cohort annual discount** (~$59.99–$69.99/yr,
+  clearly labelled as a launch offer) for the first cohort.
+- **Family plan:** deferred — see §4.8's Profile addendum and §6 Phase 12.
+
+**Paywall rule (hard requirement):** never show a paywall on first app
+open. Let the user complete one genuinely complete free experience (e.g.
+one full Journey day, reflection included) before showing what Plus
+unlocks. This is the single most consistent piece of advice across both
+reviews.
+
+**Donation layer:** dana (charitable giving) is a real Jain value and
+stays in the product as a secondary, values-aligned option — e.g. "Support
+Jainam's free access, translations and community content" — never framed
+as spiritually superior to the free tier, and never the primary revenue
+mechanism. Whether donations route to a specific temple/monk-support fund
+is an open product decision — §9 item 9.
+
+**Data needed:** see §5 — new `Subscription`/entitlement shape (exact
+implementation — App Store StoreKit vs. a server-side entitlement table —
+is an engineering decision for Phase 10, not specified here).
+
+---
+
+### 4.13 Jain Sthanak Locator (built, added 2026-09-17, user-requested — not part of the phased build order)
+
+**Purpose:** help a seeker find a nearby Jain Sthanak / community center,
+from Profile.
+
+**Layout:** pushed screen (`/sthanak-locator`), entry point in Profile's
+"Explore" section (§4.8). Header + an always-visible disclaimer banner
+("⚠️ Sample data — these locations are illustrative and have not been
+verified. Confirm before visiting.") + an embedded OpenStreetMap/Leaflet
+map (gold pins for each Sthanak, a dark dot for the seeker's own location
+when granted) + a list below the map (name, city/region, distance when
+known, a "Directions" link that opens the device's own maps app via a
+plain web URL — no API key involved).
+
+**Provider/data decisions (both explicitly asked of the user before
+building, not silently decided):**
+- **Map provider: OpenStreetMap + Leaflet, not Google Maps.** The user
+  asked for "a google map widget," but embedding real Google Maps requires
+  a Google Cloud Maps API key with billing enabled, which nobody has
+  provided — offered as a choice, the user picked the free
+  no-API-key alternative instead. Swappable later (one tile-layer URL) if
+  a Google Maps key is ever provided.
+- **Location data: a small hand-picked placeholder set, explicitly
+  flagged.** No real Jain Sthanak dataset exists anywhere in this project.
+  Rather than fabricate precise street addresses, the 6 seeded entries use
+  real Jain organization *names* the model has general awareness of, with
+  **city-level approximate coordinates only** (not verified street
+  addresses) and an unverified-content note on every single row, surfaced
+  both in the app (the disclaimer banner) and in REVIEW.md §17 — the same
+  "flag clearly, don't block" pattern as Kundli/Calendar (§9), but with an
+  extra in-app disclaimer given this is real-world location data someone
+  could actually navigate to.
+
+**Mechanism:**
+- `jain_sthanaks` table (migration `20260917000000`) — content table,
+  world-readable, seeded from `apps/api/src/seed/sthanaks.ts`.
+- `GET /api/sthanaks?lat=&lng=` (`apps/api/src/routes/sthanaks.ts`) —
+  without coordinates, returns the seeded order; with them (device
+  location, when the seeker grants permission), sorts nearest-first via an
+  in-process haversine calculation and adds `distanceKm` per row. No
+  PostGIS — the dataset is tiny.
+- Mobile: `expo-location` (foreground permission only) for the seeker's
+  position, `react-native-webview` to render a self-contained Leaflet HTML
+  page (tiles from `tile.openstreetmap.org`, no key). Both are
+  Expo-Go-compatible config-plugin packages — no dev-client/EAS build
+  required, consistent with AGENTS.md's managed-workflow constraint.
+  Location permission denial degrades gracefully (shows all Sthanaks
+  unsorted, with a note) rather than blocking the screen.
+
+**Data needed:** see §5 — new `JainSthanak` type.
+
+---
+
 ## 5. Data models (types to implement, minimum shape)
 
 > **Implemented (2026-09-02).** These now live in `packages/shared/src/domain.ts`
@@ -593,6 +1059,52 @@ type UserProfile = {
   stats: { meditationMinutes: number; pratikramanSessions: number; ahimsaScore: number;
             longestMeditation: number; totalPratikramanSteps: number; mantrasChanted: number };
   consistency: { day: string; value: number }[]; // value 0–1
+};
+```
+
+**Planned (not yet implemented — Phase 7/9/10, added 2026-09-13).** These
+are the new shapes the strategic pivot needs. Field names/exact shape are
+illustrative, not final — nail them down at implementation time the same
+way the shapes above went from spec to `domain.ts`:
+
+```ts
+type Journey = {
+  id: string; slug: string; title: string; theme: string; // e.g. "Aparigraha", "Preparing for Paryushan"
+  lengthDays: number; description: string;
+};
+type JourneyDay = {
+  journeyId: string; dayNumber: number; title: string;
+  practiceRef?: string; // reuses an existing SadhanaPractice/session type where the day's core content is a practice
+  reflectionPrompt: string;
+};
+type UserJourneyProgress = {
+  userId: string; journeyId: string; currentDay: number;
+  startedAt: string; completedAt?: string;
+};
+type Reflection = {
+  id: string; userId: string; journeyDayId: string; text: string; createdAt: string;
+};
+
+// Simplified Gunasthana-based progress, replacing the sadhakLevel/xp fields
+// on UserProfile above — exact stage names/thresholds are a doctrinal
+// decision, not specified here; see PLAN.md §9 item 7.
+type SpiritualStage = { stage: number; name: string; progressToNext: number }; // 0–1
+
+type SubscriptionTier = "free" | "plus";
+type Subscription = {
+  userId: string; tier: SubscriptionTier;
+  renewsAt?: string; source: "app_store" | "founding_offer";
+};
+```
+
+**Implemented (2026-09-17) — Jain Sthanak Locator, §4.13:**
+
+```ts
+type JainSthanak = {
+  id: string; name: string; note: string | null; // unverified-content flag, shown in-app
+  city: string; region: string | null; country: string;
+  latitude: number; longitude: number;
+  distanceKm?: number; // only when the "nearby" endpoint was given device coordinates
 };
 ```
 
@@ -646,7 +1158,121 @@ completes (check boxes, don't delete the plan).
       Lockscreen Shloka widget, Community, Mitra Shah (friend-finding),
       Journal, Kids Corner, Audio Pravachan, multi-language voice input,
       real Kundli computation, real Jain-calendar data feed, guided-practice
-      audio (bells / narration) for the timed sessions.
+      audio (bells / narration) for the timed sessions. **Superseded/folded
+      into Phase 12 below (2026-09-13)** — guided-practice audio is now
+      already built (§4.4 "Built"); Journal is superseded by the Journeys
+      reflection journal (§4.11/§4.7); the remaining items (voice japa
+      counting, real Kundli computation, real calendar feed, lockscreen
+      widget, Community) carry forward into Phase 12 alongside new backlog
+      items from the strategic pivot.
+
+**Phases 7–11 below (added 2026-09-13) implement the strategic
+repositioning in §1a.** They build on top of the shipped Phases 0–5.6 —
+existing routes, mechanics, and data are reused wherever a §4 addendum
+above says so, not rebuilt from scratch. Work them in order; each should
+be independently runnable/verifiable, same as Phases 0–5.6.
+
+- [x] **Phase 7 — Today + Journeys foundation (2026-09-13):** the
+      calendar/journey-aware "Today" screen (§4.1 addendum) and the
+      Journeys data model + UI (§4.11) — the structural backbone every
+      later phase depends on, per both source reviews. Built:
+      `journeys`/`journey_days`/`user_journey_progress`/
+      `journey_reflections` tables (migration `20260913000000`) + shared
+      types (`Journey`, `JourneyDetail`, `JourneyDayContent`,
+      `ActiveJourney`, §5) + API routes (`apps/api/src/routes/journeys.ts`
+      — list/detail/day-content/active/start/complete-day); the Journeys
+      tab (`app/(tabs)/journeys.tsx`, replacing Sadhana's role, individual
+      practices kept beneath) with a detail screen
+      (`app/journeys/[slug].tsx`) and a per-day arrival→practice→reflection
+      flow (`app/journeys/[slug]/day/[day].tsx`); **3 real journeys**
+      seeded (`apps/api/src/seed/journeys.ts`) — Stillness, Aparigraha,
+      Preparing for Pratikraman, 5 days each, built from the existing
+      Samayik/Khāyotsarga/Anupreksha/Japa/Pratikramaṇa sessions; nav rename
+      (Home→Today, Sadhana→Journeys) per §3; Today's adaptive hero (active
+      journey → fallback with Thought of the Day + a suggested-journey
+      card), the 5-choice intent picker, and the promoted Ask Jainam
+      companion card.
+      **Deviations from §4.1/§4.11 spec, flagged not silently dropped:**
+      the calendar-aware hero tier is unreachable (correctly — blocked on
+      §9 item 4, no Tithi data source) so only tiers (b)/(c) are live; the
+      standalone "seasonal/editorial module" (§4.1 item 6) was collapsed
+      into the same fallback suggested-journey card rather than built as a
+      separate row, to avoid two near-duplicate cards while the calendar
+      tier is unreachable anyway; only 3 of the 6 launch journeys named in
+      the source review are seeded (Ahimsa in Daily Life, Forgiveness, and
+      a real Paryushan-specific journey are not yet written); journey
+      content is English-only (no Hindi translations yet, unlike
+      Sadhana/Pratikramaṇa). All flagged in REVIEW.md §15.
+      `pnpm typecheck`, `pnpm lint`, `pnpm build` all clean; not
+      smoke-tested against a running Supabase (no local Docker stack was
+      up during this session).
+- [x] **Phase 8 — Ask Jainam companion mode (2026-09-14):** persistent
+      per-user memory, a proactive daily check-in, contextual scripture
+      linking, and explicit AI guardrails — per the §4.2 addendum. Built:
+      `guru_memory` + `ask_jainam_checkins` tables (migration
+      `20260914000000`); `apps/api/src/lib/guru.ts`'s `SYSTEM_PROMPT`
+      extended with guardrail rules (never invent a citation/lineage/
+      authority, phrase contested points as "one interpretation holds…",
+      point toward a real teacher for sensitive questions) and a
+      `memoryUpdate` field in the structured-output contract (all three
+      providers — Anthropic tool schema, OpenAI strict `json_schema`,
+      Gemini `responseSchema` — plus `guidanceInputSchema`) that the model
+      fills in to consolidate what it knows about the seeker; `getGuruReply()`
+      now takes `{ memory, journeyTheme }` context and
+      `apps/api/src/routes/ask-jainam.ts` fetches the user's existing
+      `guru_memory` + active Journey theme (§4.11) each turn and persists
+      `memoryUpdate` back. `GET /api/ask-jainam/checkin` (auth) computes,
+      once per user per UTC day, a proactive one-line prompt — surfaced on
+      Today's companion card (§4.1 addendum) in place of the generic "Ask
+      anything" line.
+      **Deviations, flagged not silently dropped:** the check-in is
+      **grounded in one concrete DB fact only** — an active Journey whose
+      current day hasn't been reflected on today — computed by a plain
+      query, not an LLM call, specifically to avoid the risk of an LLM
+      inventing a claim about what the user did/didn't do (e.g. "you
+      skipped Samayik yesterday" from PLAN.md's own example requires
+      knowing what was skipped, which the DB fact above already captures
+      faithfully; other cases like "a theme from a past reflection" are
+      not implemented). It's also true "once per day" via a cached row
+      keyed by UTC date, not a real scheduled job — this repo has no cron
+      infrastructure yet. The offline fallback reply engine
+      (`getMockGuruReply`) does not participate in memory or guardrail
+      language, since it's template text, not a model call — see
+      REVIEW.md §2a. Needs a fresh eval pass (REVIEW.md §2a) — the
+      guardrails and memory consolidation are prompt-only, nothing
+      code-enforces them yet.
+      `pnpm typecheck`, `pnpm lint`, `pnpm build` all clean; not
+      smoke-tested against a running Supabase this session (no local
+      Docker stack was up).
+- [ ] **Phase 9 — My Path reframe:** replace the Sadhak Level/XP ladder
+      with Gunasthana-based progress and surface the Journeys reflection
+      journal, per the §4.7 addendum. Blocked on §9 item 7 (exact
+      stage names/thresholds — a doctrinal decision) before the existing
+      ladder is removed.
+- [ ] **Phase 10 — Monetization:** subscription tiers (Free / Jainam
+      Plus), entitlement gating (one active Journey on free tier, etc.),
+      the paywall (shown only after one completed Journey day, never on
+      first open), and the donation layer — per §4.12. Needs App Store
+      subscription/StoreKit setup, which is new infrastructure this repo
+      hasn't touched yet — treat as its own spike before committing to an
+      implementation approach.
+- [ ] **Phase 11 — Content & audio production:** flagship narrated audio
+      (real recorded voice, not synthetic) for at least the launch
+      journeys' core sessions, and a first scholar/expert review pass
+      against the REVIEW.md backlog — this phase is explicitly about
+      closing REVIEW.md items, not adding more unverified content.
+- [ ] **Phase 12 — Backlog (do not build unless separately requested):**
+      carries forward the unresolved items from the old Phase 6
+      (voice-driven japa counting, real Kundli computation, real
+      Jain-calendar data feed, Lockscreen Shloka widget, Community,
+      Mitra Shah friend-finding, Kids Corner, Audio Pravachan,
+      multi-language voice input) **plus** new items from the strategic
+      pivot: Family Mode / family circle / family plan pricing (§4.8
+      addendum), real acharya/monk content partnerships, digital darshan /
+      virtual Jinalaya tour, tap-to-count haptic mala UI, a dedication
+      feature (dedicate a practice/journey to someone — handle with care,
+      touches grief for some users), an annual flagship Paryushan
+      community arc, dark mode.
 
 ## 7. Definition of done (per screen)
 
@@ -662,7 +1288,12 @@ is imported from `src/data/` rather than inlined in the component.
   Kundli / Calendar content values.)
 - Real Jain astrological chart computation.
 - Native lockscreen/widget code (requires a dev client, not plain Expo Go).
-- Community/social features, Kids Corner, Journal.
+- Community/social features, Kids Corner. **Family Mode specifically is
+  also out of scope until Phase 12** (added 2026-09-13) — see §6 Phase 12.
+- ~~Journal.~~ **Superseded (2026-09-13):** a private per-user reflection
+  journal is now in scope via Journeys (§4.11, Phase 7) and surfaces in My
+  Path (§4.7 addendum). What's still out of scope is a *social/shared*
+  journal or feed — the journal stays private to the user.
 - Dark mode.
 
 ## 9. Assumptions & open questions
@@ -688,3 +1319,31 @@ Flag these back to the user rather than silently deciding:
 5. Ask Jainam: confirm the model/backend to integrate (Anthropic API
    directly from a backend proxy is the default assumption) and the exact
    system-prompt/content boundaries desired.
+
+**Added 2026-09-13, from the strategic-repositioning pivot (§1a):**
+
+6. **IA synthesis pick** — the two source strategy docs proposed different
+   tab structures (one keeps Ask Jainam as its own 6th tab, the other
+   folds it into Today with a 5-tab bar). §3 picked the 5-tab version
+   (Today · Journeys · Library · My Path · Profile, Ask Jainam as a
+   promoted pushed screen) as the smaller lift from the current shipped
+   nav. Confirm this is right before Phase 7's nav rename ships, or say
+   if Ask Jainam should get its own tab instead.
+7. **Gunasthana stage ladder** (§4.7 addendum, §5 `SpiritualStage`) — what
+   are the actual 5 simplified stage names/thresholds? This replaces a
+   shipped feature (the Sadhak Level ladder) with doctrinal content, not
+   an engineering placeholder — needs a knowledgeable pass before Phase 9,
+   not an invented placeholder the way the old XP ladder was.
+8. **Subscription pricing** — the two docs differ slightly ($59.99/yr vs.
+   $79.99/yr with a $59.99–69.99 founding discount). §4.12 picked the
+   $9.99/mo + $79.99/yr + founding-discount version as more fully
+   specified; confirm before Phase 10 wires up real billing.
+9. **Donation routing** — should Plus revenue (or donations specifically)
+   publicly route a portion to a temple/monk-support fund, as one review
+   suggests? Affects Phase 10/12 messaging, not just engineering.
+10. **Scholar/content review process** — Phase 11 assumes a "source
+    council" of credible Jain scholars/practitioners reviews Journeys and
+    Ask Jainam content before it ships as authoritative (per both
+    reviews). Who is that reviewer, and what's the review workflow? This
+    is the same open question REVIEW.md's whole backlog has always had,
+    now with a specific phase (11) depending on an answer.

@@ -46,6 +46,26 @@ export const chatHistoryQuerySchema = z.object({
 
 export const contentLangSchema = z.enum(["hi", "en"]);
 
+/** Client's local calendar date (device timezone), so "today" matches the
+ * seeker's actual day rather than the server's UTC day. */
+export const todaySignificanceQuerySchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+});
+
+/** Device coordinates for the Jain Sthanak Locator's "nearby" sort — both
+ * given or neither (falls back to the seeded sort order). */
+export const nearbySthanaksQuerySchema = z
+  .object({
+    lat: z.coerce.number().min(-90).max(90).optional(),
+    lng: z.coerce.number().min(-180).max(180).optional(),
+  })
+  .refine((v) => (v.lat === undefined) === (v.lng === undefined), {
+    message: "lat and lng must be given together",
+  });
+
 export const sadhanaQuerySchema = z.object({
   lang: contentLangSchema.catch("hi"),
 });
@@ -69,11 +89,17 @@ export const recordPracticeSessionSchema = z.object({
 /** Pre-parse shape — `minutes` / `steps` / `mantras` are optional for callers. */
 export type RecordPracticeSessionInput = z.input<typeof recordPracticeSessionSchema>;
 
+export const completeJourneyDaySchema = z.object({
+  reflection: z.string().min(1).max(2000),
+});
+export type CompleteJourneyDayInput = z.infer<typeof completeJourneyDaySchema>;
+
 export const updatePreferencesSchema = z
   .object({
     pratikramanType: pratikramanTypeIdSchema,
     pratikramanLength: pratikramanLengthSchema,
     lastTab: z.string().max(40),
+    remindersEnabled: z.boolean(),
   })
   .partial();
 export type UpdatePreferencesInput = z.infer<typeof updatePreferencesSchema>;

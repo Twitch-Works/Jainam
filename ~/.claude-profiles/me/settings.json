@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git config *)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm build *)"
+    ],
+    "additionalDirectories": [
+      "/Users/surajsingla/.claude-profiles/me/projects/-Users-surajsingla-Documents-MyProjects-Twitch-Jainam-jainam/memory"
+    ]
+  },
+  "theme": "dark"
+}

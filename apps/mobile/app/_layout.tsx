@@ -52,6 +52,7 @@ function RootNavigator() {
       <Stack.Screen name="sadhana/[slug]" options={{ presentation: "card" }} />
       <Stack.Screen name="kundli" options={{ presentation: "card" }} />
       <Stack.Screen name="calendar" options={{ presentation: "card" }} />
+      <Stack.Screen name="sthanak-locator" options={{ presentation: "card" }} />
     </Stack>
   );
 }

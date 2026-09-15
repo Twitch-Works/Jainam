@@ -6,13 +6,21 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 import type {
+  ActiveJourney,
+  AskJainamCheckin,
+  AskJainamOpenerResult,
   Avashyaka,
   BhajanDetail,
   BhajanSummary,
   CalendarEvent,
   ChatHistoryPage,
   ChatMessage,
+  CompleteJourneyDayResult,
   ConsistencyPoint,
+  JainSthanak,
+  Journey,
+  JourneyDayContent,
+  JourneyDetail,
   KundliData,
   LibraryContent,
   Me,
@@ -26,6 +34,7 @@ import type {
   RecordPracticeSessionInput,
   SadhanaPractice,
   ThoughtOfTheDay,
+  TodaysSignificance,
   UpdatePreferencesInput,
   UpdateProfileInput,
   UserPreferences,
@@ -97,6 +106,56 @@ export const useMeditationSounds = () =>
     staleTime: 10 * 60_000,
   });
 
+// ── Journeys ───────────────────────────────────────────────────────────────
+export const useJourneys = () =>
+  useQuery({
+    queryKey: ["journeys"],
+    queryFn: () => api.get<{ journeys: Journey[] }>("/api/journeys"),
+    staleTime: 10 * 60_000,
+  });
+
+export const useJourney = (slug: string) =>
+  useQuery({
+    queryKey: ["journeys", slug],
+    queryFn: () => api.get<JourneyDetail>(`/api/journeys/${slug}`),
+    enabled: slug.length > 0,
+    staleTime: 10 * 60_000,
+  });
+
+export const useJourneyDay = (slug: string, day: number) =>
+  useQuery({
+    queryKey: ["journeys", slug, "days", day],
+    queryFn: () => api.get<JourneyDayContent>(`/api/journeys/${slug}/days/${day}`),
+    enabled: slug.length > 0 && Number.isInteger(day) && day > 0,
+  });
+
+/** The user's most recently started, not-yet-completed journey — feeds Today's hero. */
+export const useActiveJourney = () =>
+  useQuery({
+    queryKey: ["journeys", "active"],
+    queryFn: () => api.get<{ active: ActiveJourney | null }>("/api/journeys/active"),
+  });
+
+export function useStartJourney() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (slug: string) => api.post<{ active: ActiveJourney }>(`/api/journeys/${slug}/start`),
+    onSuccess: (data) => qc.setQueryData(["journeys", "active"], data),
+  });
+}
+
+export function useCompleteJourneyDay(slug: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ day, reflection }: { day: number; reflection: string }) =>
+      api.post<CompleteJourneyDayResult>(`/api/journeys/${slug}/days/${day}/complete`, { reflection }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["journeys", "active"] });
+      qc.invalidateQueries({ queryKey: ["journeys", slug] });
+    },
+  });
+}
+
 // ── Bhajans ────────────────────────────────────────────────────────────────
 export const useBhajans = () =>
   useQuery({
@@ -129,6 +188,41 @@ export const useCalendar = () =>
   useQuery({
     queryKey: ["calendar"],
     queryFn: () => api.get<{ events: CalendarEvent[] }>("/api/calendar"),
+  });
+
+/** Device-local YYYY-MM-DD — "today" per the seeker's own clock, not UTC. */
+function localDateString(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Today's Jain-calendar occasion, or a "living today" tip if there isn't
+ * one — computed fresh (via the AI providers) as soon as this is called, by
+ * date, so it picks up automatically if the local day rolls over mid-session.
+ */
+export const useTodaysSignificance = () => {
+  const date = localDateString();
+  return useQuery({
+    queryKey: ["calendar", "today", date],
+    queryFn: () => api.get<TodaysSignificance>(`/api/calendar/today?date=${date}`),
+    staleTime: 30 * 60_000,
+  });
+};
+
+// ── Jain Sthanak Locator ─────────────────────────────────────────────────
+/** `coords` omitted → seeded order, no distance. Given → nearest-first with `distanceKm`. */
+export const useSthanaks = (coords: { lat: number; lng: number } | null) =>
+  useQuery({
+    queryKey: ["sthanaks", coords?.lat, coords?.lng],
+    queryFn: () =>
+      api.get<{ sthanaks: JainSthanak[] }>(
+        coords ? `/api/sthanaks?lat=${coords.lat}&lng=${coords.lng}` : "/api/sthanaks",
+      ),
+    staleTime: 10 * 60_000,
   });
 
 // ── Pratikramaṇa ───────────────────────────────────────────────────────────
@@ -186,6 +280,15 @@ export function useSavePratikramanGoal() {
 }
 
 // ── Ask Jainam ─────────────────────────────────────────────────────────────
+
+/** The day's proactive companion prompt, if there's something concrete to say. */
+export const useAskJainamCheckin = () =>
+  useQuery({
+    queryKey: ["ask-jainam", "checkin"],
+    queryFn: () => api.get<AskJainamCheckin>("/api/ask-jainam/checkin"),
+    staleTime: 30 * 60_000,
+  });
+
 const CHAT_KEY = ["ask-jainam", "messages"] as const;
 const CHAT_PAGE_SIZE = 10;
 
@@ -267,6 +370,26 @@ export function useSendChatMessage() {
           })),
         };
       });
+    },
+  });
+}
+
+/**
+ * Ask the guru to proactively open today's conversation (a returning seeker,
+ * companion mode — PLAN.md §4.2 addendum). Server-side no-ops (returns
+ * `opener: null`) for a brand-new user or one who's already chatted today, so
+ * this is safe to call unconditionally once history has loaded. Call it only
+ * after `useChatMessages()` has data, so the prepend below has a real cache
+ * to prepend onto rather than fabricating a bogus first page.
+ */
+export function useRequestAskJainamOpener() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<AskJainamOpenerResult>("/api/ask-jainam/opener"),
+    onSuccess: (res) => {
+      if (!res.opener) return;
+      const opener = res.opener;
+      qc.setQueryData<ChatData>(CHAT_KEY, (curr) => prependToFirstPage(curr, [opener]));
     },
   });
 }

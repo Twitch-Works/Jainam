@@ -1,0 +1,20 @@
+---
+name: project-overview
+description: What Jainam is, current build phase, and where the source-of-truth docs live
+metadata:
+  type: project
+---
+
+Jainam is a spiritual-companion mobile app (Expo/React Native, iOS+Android+web) for Jain practice — meditation, guided Pratikramaṇa, an AI "Ask Jainam" guru chatbot, Sadhana practices, Kundli (Jain astrology), Jain calendar, bhajans, insights/stats, profile.
+
+Monorepo: pnpm + Turborepo. `apps/mobile` (Expo Router), `apps/api` (Fastify 5 + TypeScript, ESM/NodeNext), `packages/shared` (domain types + zod), `supabase/` (Postgres migrations + seed).
+
+Three docs are the actual source of truth and must be read in full each session before coding (per `CLAUDE.md`):
+- `PLAN.md` — product spec: design system, IA, screen-by-screen copy/layout, data models, phased checklist (§6).
+- `AGENTS.md` — engineering constraints: stack, dir structure, dependency-versioning rules, conventions.
+- `REVIEW.md` — running list of placeholder/mock/AI-drafted content awaiting expert verification (Pratikramaṇa steps, Sanskrit citations, Kundli remedies, brand mark, etc.).
+
+**Build phase status as of 2026-09-13** (from `PLAN.md` §6): Phases 0–5.6 are checked off complete — scaffold, design system, component library, nav shell, all screens (§4.1–4.9), polish pass, backend/monorepo migration, Ask Jainam AI + stats. Phase 6 (backlog: voice-driven japa counting, lockscreen widget, community, journal, real Kundli computation, real calendar data feed, etc.) is explicitly NOT started and must not be built unless the user asks directly.
+
+**Why:** the project is far along — most of the app is real, not scaffolded. Don't treat this as an early-stage build; check `PLAN.md`'s checklist state at the start of a session rather than assuming.
+**How to apply:** before starting work, confirm which phase is current (re-read `PLAN.md` §6, since it's a live-updated checklist), and never build Phase 6 / §8 out-of-scope items speculatively. See [[jainam-workflow-rules]] for the process constraints and [[jainam-open-questions]] for things to flag rather than silently decide.

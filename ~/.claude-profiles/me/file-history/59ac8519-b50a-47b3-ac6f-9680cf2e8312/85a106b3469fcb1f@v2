@@ -1,0 +1,21 @@
+---
+name: jainam-workflow-rules
+description: Mandatory process for working in the Jainam repo per CLAUDE.md/AGENTS.md
+metadata:
+  type: project
+---
+
+Hard process rules from `CLAUDE.md`/`AGENTS.md` for this repo (not derivable from a single file read, so worth keeping top-of-mind):
+
+- Read `PLAN.md` and `AGENTS.md` fully every session before touching code — don't rely on a prior session's summary.
+- Build strictly in `PLAN.md` §6 phase order; finish/explicitly pause the current phase before jumping to a later one, even if the user's latest message references a later phase.
+- Update `PLAN.md`'s checklist (`- [ ]`→`- [x]`) in the same turn as the work that completes it — it must stay a live accurate document, not drift.
+- Run `pnpm typecheck` and `pnpm lint` from repo root after each phase, before reporting done. For backend work also `pnpm build` and smoke-test routes against a local Supabase when one is up.
+- New data flow = add API route in `apps/api` → shape in `@jainam/shared` → hook in `apps/mobile/src/hooks/data.ts`, in that exact order. No mock arrays in components.
+- Don't invent scope: `PLAN.md` §8 (out of scope) and the Phase 6 backlog stay untouched unless the user asks directly in a new message.
+- On ambiguity (esp. brand-identity: color/copy/hierarchy) or one of the known open questions (see [[jainam-open-questions]]): use the smallest reasonable placeholder, mark it clearly (comment + note back to user), keep moving — don't silently guess, don't block either.
+- Design-system fidelity is a hard requirement: every color/font/spacing value must trace to `apps/mobile/src/theme/`. No raw hex codes or font sizes in screen files.
+- When something introduced is placeholder/mock/AI-drafted content, add/update an entry in `REVIEW.md`.
+
+**Why:** these are explicit, repeated instructions in `CLAUDE.md`/`AGENTS.md` — violating them (e.g. skipping ahead a phase, hardcoding a hex value, silently deciding a brand question) is exactly the failure mode the user is guarding against by writing them down.
+**How to apply:** treat this checklist as a pre-flight before any code change in this repo, and as the shape for end-of-phase progress reports (see [[jainam-reporting-format]] if that gets split out later).

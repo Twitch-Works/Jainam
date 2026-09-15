@@ -6,6 +6,8 @@
  * REVIEW.md. Editing here + re-running the seed is the update path.
  */
 import { briefPratikraman, completePratikraman } from "./pratikraman-steps.js";
+export { journeys, journeyDays } from "./journeys.js";
+export { jainSthanaks } from "./sthanaks.js";
 
 const NO_MANTRA = { mantra_text: null, mantra_transliteration: null, mantra_translation: null };
 
@@ -373,6 +375,27 @@ export const calendarEvents = [
   { title: "Ayambil Oli", description: "Austerity with devotion and discipline", event_date: null },
   { title: "Das Lakshan", description: "10 virtues. 10 days. Infinite growth.", event_date: null },
 ].map((row, i) => ({ ...row, sort_order: i }));
+
+// "Living Today" pool for Today's significance card (added 2026-09-14) —
+// shown when today isn't a known calendar occasion (calendarEvents above
+// have no real dates yet). Rotates the same way wisdomThoughts does.
+// ⚠️ AI-drafted, unverified — see REVIEW.md.
+// `practice_ref`, added 2026-09-16, makes the card tappable when a real
+// in-app practice genuinely fits the tip — left null rather than forced
+// when nothing fits well (same "closest fit or omit" rule Ask Jainam's
+// guru.ts uses for its own suggestions).
+export const dailyGuidance = [
+  { title: "Practice Ahimsa in Speech", text: "Before you speak today, pause and ask whether your words will help or harm. A single gentle word can ease someone's whole day.", practice_ref: null },
+  { title: "Notice One Attachment", text: "Notice one small thing you're gripping tightly today — an opinion, an outcome, a possession — and practice holding it a little more loosely.", practice_ref: "anupreksha" },
+  { title: "See Another's Truth", text: "Someone will see things differently than you today. Anekāntavāda invites you to hold your own view lightly and truly hear theirs.", practice_ref: null },
+  { title: "Eat With Awareness", text: "Let one meal today be eaten slowly and mindfully, in gratitude for the life that sustains your own.", practice_ref: null },
+  { title: "Forgive Something Small", text: "Carry less into tomorrow — silently forgive one small irritation before the day ends.", practice_ref: "pratikraman" },
+  { title: "Let Silence Serve the Truth", text: "Satya isn't only about not lying. Today, notice when a kind silence serves the truth better than a careless word.", practice_ref: null },
+  { title: "Walk Gently", text: "Move through today with a little more care for the small lives around you — a plant, an insect, a stranger's feelings.", practice_ref: null },
+  { title: "Release One Thing", text: "Aparigraha: give away or let go of one thing today that you no longer need, and notice how much lighter it feels.", practice_ref: "khayotsarga" },
+  { title: "Sit in Silence", text: "Even five quiet minutes today, free of screens and speech, can return you to your center.", practice_ref: "meditate" },
+  { title: "Practice Gratitude", text: "Before you sleep tonight, name three things today that supported your soul's journey.", practice_ref: null },
+].map((row, i) => ({ ...row, active: true, for_date: null, sort_order: i }));
 
 export const pratikramanTypes = [
   { slug: "devasi", name: "Devasi", cadence: "Every evening", blurb: "Repentance for the transgressions of the day just passed.", content_ready: true },

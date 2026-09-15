@@ -1,0 +1,21 @@
+---
+name: jainam-review-priorities
+description: Top unverified/placeholder content in Jainam (REVIEW.md), ranked by harm if wrong
+metadata:
+  type: project
+---
+
+`REVIEW.md` tracks all placeholder/mock/AI-drafted content pending expert sign-off, ordered by harm-if-wrong. Legend: 🔴 devotional/scriptural accuracy, 🟠 brand/editorial, 🟡 sample data, 🔌 integration seam needing a real data source.
+
+Highest-priority 🔴 items (top of `REVIEW.md`, as of 2026-09-13):
+1. **Pratikramaṇa step sequences & recitations** (`apps/api/src/seed/pratikraman-steps.ts`) — step ordering, the 12/48 split, and all recitation snippets are reconstructed, not sourced from an authoritative pothī. Rāi/Pakkhī/Chaumāsī/Sāṃvatsarī currently just reuse the Devasi walkthrough. Hindi translations (all 60 steps) are machine-drafted, unverified.
+2. **Ask Jainam replies & Sanskrit citations** (`apps/api/src/lib/guru.ts`) — reply engine is DONE (Anthropic→OpenAI→Gemini→offline-keyword fallback chain) but needs a doctrinal-soundness eval; several Sanskrit/Prākṛt quotations in the offline fallback are unconfirmed citations.
+3. **Kundli** — chart is static/illustrative (no real computation from birth data); `todayGuidance` remedy text (e.g. "recite Navkar Mantra 27 times at sunrise") is invented, not sourced.
+4. **Wisdom Library citations** — the rotating "Thought of the Day" pool (26 entries) and core-belief/practice copy are AI-drafted; loose attributions like "Jain teaching" need real citations.
+5. **Sadhana guided-session content** — cue-card wording (Samayik/Khāyotsarga/Anupreksha) and per-step narration audio (48 clips, user-supplied) need a knowledgeable listen-through; Hindi translations for all 6 practices/24 cards are machine-drafted.
+6. **Bhajans** — lyrics AI/OCR-transcribed from a physical songbook, unverified; bhajans #2/4/6/8 explicitly flagged `needsReview`, #2/#7 missing real titles.
+
+Also notable current infra fact: as of the last `REVIEW.md` update, the **Anthropic account was 400ing on "credit balance too low"**, so with only `ANTHROPIC_API_KEY` set, Ask Jainam's fallback chain effectively becomes anthropic→offline (skips real LLM replies) until credit is topped up or an `OPENAI_API_KEY`/`GEMINI_API_KEY` is added.
+
+**Why:** these are the concrete things the user has flagged as unverified devotional/scriptural content — shipping any of this as authoritative without expert review is the risk `REVIEW.md` exists to prevent.
+**How to apply:** when touching any of these areas, add/update the corresponding `REVIEW.md` entry rather than treating the existing content as ground truth; don't present placeholder remedies/citations/translations as verified. Companion to [[jainam-open-questions]] (product-level open questions) — this file is the content-level counterpart.

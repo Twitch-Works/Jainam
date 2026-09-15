@@ -1,0 +1,24 @@
+---
+name: jainam-strategic-pivot
+description: The 2026-09-13 product-strategy pivot (ritual utility → premium spiritual companion) and how it's encoded in PLAN.md
+metadata:
+  type: project
+---
+
+On 2026-09-13 the user shared two external product-strategy documents (not checked into the repo) that independently diagnosed the same core weakness: Jainam (Phases 0–5.6, all shipped) behaves like a checklist app wearing a spiritual skin — a static Home tile menu with no personalization, calendar-awareness, or continuity across sessions. Both proposed the same repositioning: from "ritual utility" to "premium Jain spiritual companion," subscription-first ($9.99/mo).
+
+Per explicit user instruction, this was folded directly into `PLAN.md` (not left as a side document) as:
+- **§1a** — strategic repositioning summary (diagnosis, new positioning, core loop, target segments).
+- **§3** — revised IA: 5-tab bar becomes Today · Journeys · Library · My Path · Profile (renamed from Home/Sadhana/-/Insights/Profile), Ask Jainam stays a promoted pushed screen rather than gaining its own tab (a synthesis pick between the two source docs' differing proposals — flagged in §9 item 6 for confirmation).
+- **§4.1/4.2/4.4/4.7/4.8 addenda** — "Planned" subsections appended to each existing screen spec (Today redesign, Ask Jainam companion mode with persistent memory + AI guardrails, Sadhana→Journeys pointer, My Path/Gunasthana reframe, Profile family-circle deferral) — the existing shipped spec content was kept intact, not deleted.
+- **New §4.11 Journeys** and **§4.12 Monetization & subscription** — full new screen specs.
+- **§5** — new planned types appended: `Journey`, `JourneyDay`, `UserJourneyProgress`, `Reflection`, `SpiritualStage`, `Subscription`.
+- **§6** — new **Phases 7–11** (Today+Journeys foundation → Ask Jainam companion mode → My Path/Gunasthana reframe → Monetization → Content/audio production), plus a **Phase 12** backlog that merges the old Phase 6 backlog with new deferred items (Family Mode, digital darshan, dedication feature, monk content partnerships, annual Paryushan arc).
+- **§8/§9** — out-of-scope list and open-questions list both updated (Journal moved from out-of-scope to in-scope-via-Journeys; 5 new open questions added: IA tab pick, Gunasthana stage ladder content, exact subscription pricing, donation routing, scholar-review process owner).
+
+**Current status as of 2026-09-13: PLAN.md updated, no code written yet.** Per the repo's phase-order workflow rule ([[jainam-workflow-rules]]), Phase 7 (Today + Journeys foundation) is next up when the user is ready to build, and should be worked in order — don't jump to Phase 8+ first.
+
+**Unresolved decisions that block full sign-off** (see `PLAN.md` §9 items 6–10): the 5-tab IA synthesis pick, the actual Gunasthana stage names/thresholds (doctrinal, not engineering), the $9.99/$79.99 pricing pick vs. the alternate $59.99/yr figure, whether donation revenue routes to a temple/monk fund, and who owns the scholar-review process Phase 11 depends on.
+
+**Why:** this is a real, explicit, user-directed rewrite of the product's source-of-truth doc — not a suggestion left unexplored. Future sessions need to know Phases 7–12 exist and supersede/extend the old Phase 6 backlog, or they'll work from a stale mental model of the plan.
+**How to apply:** before starting any new Jainam work, check whether it falls under Phase 7–12 now rather than the old plan; treat PLAN.md (not this memory) as authoritative for exact spec wording, since PLAN.md is a live document that will keep changing as phases complete. Companion to [[project-overview]] and [[jainam-workflow-rules]].

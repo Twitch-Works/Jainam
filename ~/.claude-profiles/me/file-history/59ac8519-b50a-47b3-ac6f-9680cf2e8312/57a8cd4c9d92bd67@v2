@@ -1,0 +1,19 @@
+---
+name: jainam-open-questions
+description: Known unresolved product decisions in Jainam that must be flagged to the user, not silently decided
+metadata:
+  type: project
+---
+
+Per `PLAN.md` §9, these are standing open questions — hit one of these areas and flag it rather than guessing silently:
+
+1. Brand mark — RESOLVED (vector art generated via `scripts/build-brand-assets.js`; can swap for a hand-tuned illustrator export later if desired).
+2. Real photography for Home hero / Wisdom Library scripture cards — mockups use AI-generated/stock scenes; sourcing/licensing unconfirmed.
+3. Kundli: no real astrological chart computation — currently illustrative only. Data source/system undecided.
+4. Jain Calendar: no authoritative Tithi-based date source chosen yet — ships with a static seed list.
+5. Ask Jainam: model/backend is implemented (Anthropic primary, OpenAI/Gemini fallback, `apps/api/src/lib/guru.ts`), but exact system-prompt/content boundaries are still open to revisit.
+
+Also see `REVIEW.md` for the fuller running list of unverified content (Pratikramaṇa step ordering/recitations, Sanskrit citations, Hindi machine-translations, Kundli remedies, bhajan lyrics transcription, sample user data) — anything touching devotional/scriptural accuracy needs expert sign-off before shipping.
+
+**Why:** these are explicitly called out in `PLAN.md` as decisions the user wants surfaced, not made unilaterally by whoever's building.
+**How to apply:** before implementing anything touching Kundli chart logic, calendar data, real photography, or devotional content accuracy, check this list first and ask rather than assume. Companion to [[jainam-workflow-rules]] and [[project-overview]].

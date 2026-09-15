@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyInstance, FastifyPluginAsync } from "fastify";
 import {
   SUGGESTED_PRACTICE_REFS,
   chatHistoryQuerySchema,
@@ -8,10 +8,15 @@ import {
 } from "@jainam/shared";
 import { serviceClient } from "../lib/supabase.js";
 import { assertNoDbError } from "../lib/http.js";
-import { getGuruReply, type BhajanRef } from "../lib/guru.js";
+import { getGuruOpener, getGuruReply, type BhajanRef, type GuruReply } from "../lib/guru.js";
 
 const MSG_COLS =
   "id, role, text, sanskrit_text, sanskrit_transliteration, sanskrit_translation, suggested_title, suggested_description, suggested_practice, suggested_bhajan, created_at";
+
+// How long since the last message before reopening counts as "a real gap" —
+// short enough that a genuine return visit gets greeted, long enough that
+// backgrounding the app for a few seconds/minutes doesn't double-open.
+const OPENER_COOLDOWN_MS = 30 * 60_000; // 30 minutes
 
 const SEED_COLS =
   "role, text, sanskrit_text, sanskrit_transliteration, sanskrit_translation, suggested_title, suggested_description, suggested_practice, suggested_bhajan";
@@ -79,6 +84,50 @@ const toMessage = (row: MsgRow): ChatMessage => ({
   createdAt: row.created_at,
 });
 
+/** Existing per-user memory + active-Journey theme (companion-mode context, Phase 8). */
+async function loadCompanionContext(userId: string): Promise<{ memory?: string; journeyTheme?: string }> {
+  const [memoryRes, activeJourneyRes] = await Promise.all([
+    serviceClient.from("guru_memory").select("summary").eq("user_id", userId).maybeSingle(),
+    serviceClient
+      .from("user_journey_progress")
+      .select("journeys(theme)")
+      .eq("user_id", userId)
+      .is("completed_at", null)
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  return {
+    memory: (memoryRes.data?.summary as string | undefined) || undefined,
+    journeyTheme: (activeJourneyRes.data?.journeys as { theme?: string } | null)?.theme ?? undefined,
+  };
+}
+
+async function saveMemoryUpdate(app: FastifyInstance, userId: string, reply: GuruReply): Promise<void> {
+  if (!reply.memoryUpdate) return;
+  const { error } = await serviceClient
+    .from("guru_memory")
+    .upsert(
+      { user_id: userId, summary: reply.memoryUpdate, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" },
+    );
+  if (error) app.log.error({ err: error }, "failed to save guru memory");
+}
+
+const guruReplyRow = (userId: string, reply: GuruReply, createdAt: string) => ({
+  user_id: userId,
+  role: "guru" as const,
+  text: reply.text,
+  sanskrit_text: reply.sanskrit?.text ?? null,
+  sanskrit_transliteration: reply.sanskrit?.transliteration ?? null,
+  sanskrit_translation: reply.sanskrit?.translation ?? null,
+  suggested_title: reply.suggestedPractice?.title ?? null,
+  suggested_description: reply.suggestedPractice?.description ?? null,
+  suggested_practice: reply.suggestedPractice?.practice ?? null,
+  suggested_bhajan: reply.suggestedPractice?.bhajan ?? null,
+  created_at: createdAt,
+});
+
 const askJainamRoutes: FastifyPluginAsync = async (app) => {
   // Paged newest-first. `?limit=` (default 10) caps the page; `?before=<ISO>`
   // (a prior page's `nextCursor`) fetches the next older page. The app loads
@@ -141,9 +190,15 @@ const askJainamRoutes: FastifyPluginAsync = async (app) => {
     assertNoDbError(app, historyRes.error, "load chat context");
     const history = ((historyRes.data ?? []) as MsgRow[]).reverse().map(toMessage);
 
+    // Companion-mode context (PLAN.md §4.2 addendum, Phase 8) — the
+    // consolidated per-user memory and the theme of any active Journey.
+    const { memory, journeyTheme } = await loadCompanionContext(userId);
+
     const bhajans = await loadBhajanRefs();
-    const reply = await getGuruReply(text, history, { bhajans });
+    const reply = await getGuruReply(text, history, { bhajans, memory, journeyTheme });
     const now = Date.now();
+
+    await saveMemoryUpdate(app, userId, reply);
 
     // First real message: also persist the seed exchange so history stays
     // continuous (matches what a brand-new user saw on GET).
@@ -176,19 +231,7 @@ const askJainamRoutes: FastifyPluginAsync = async (app) => {
       .from("chat_messages")
       .insert([
         { user_id: userId, role: "user", text, created_at: new Date(now).toISOString() },
-        {
-          user_id: userId,
-          role: "guru",
-          text: reply.text,
-          sanskrit_text: reply.sanskrit?.text ?? null,
-          sanskrit_transliteration: reply.sanskrit?.transliteration ?? null,
-          sanskrit_translation: reply.sanskrit?.translation ?? null,
-          suggested_title: reply.suggestedPractice?.title ?? null,
-          suggested_description: reply.suggestedPractice?.description ?? null,
-          suggested_practice: reply.suggestedPractice?.practice ?? null,
-          suggested_bhajan: reply.suggestedPractice?.bhajan ?? null,
-          created_at: new Date(now + 1).toISOString(),
-        },
+        guruReplyRow(userId, reply, new Date(now + 1).toISOString()),
       ])
       .select(MSG_COLS)
       .order("created_at", { ascending: true });
@@ -201,6 +244,108 @@ const askJainamRoutes: FastifyPluginAsync = async (app) => {
       userMessage: userRow ? toMessage(userRow) : null,
       guruMessage: guruRow ? toMessage(guruRow) : null,
     };
+  });
+
+  // Proactive daily check-in (PLAN.md §4.2 addendum, Phase 8) — surfaced on
+  // Today. Computed once per (user, UTC day) and cached in
+  // ask_jainam_checkins rather than via a real scheduled job (no cron
+  // infrastructure in this repo yet). Grounded in a concrete DB fact only —
+  // an active Journey whose current day hasn't been reflected on today —
+  // rather than an LLM guess, so it never references something that didn't
+  // actually happen.
+  app.get("/ask-jainam/checkin", { preHandler: app.authenticate }, async (request) => {
+    const userId = request.user!.id;
+    const today = new Date().toISOString().slice(0, 10); // UTC date
+
+    const existing = await serviceClient
+      .from("ask_jainam_checkins")
+      .select("text")
+      .eq("user_id", userId)
+      .eq("day", today)
+      .maybeSingle();
+    assertNoDbError(app, existing.error, "load check-in");
+    if (existing.data) return { checkin: (existing.data.text as string | null) ?? null };
+
+    const active = await serviceClient
+      .from("user_journey_progress")
+      .select("journey_slug, current_day, journeys(title)")
+      .eq("user_id", userId)
+      .is("completed_at", null)
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    assertNoDbError(app, active.error, "load active journey for check-in");
+
+    let text: string | null = null;
+    if (active.data) {
+      const reflected = await serviceClient
+        .from("journey_reflections")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("journey_slug", active.data.journey_slug as string)
+        .eq("day_number", active.data.current_day as number)
+        .gte("created_at", `${today}T00:00:00.000Z`)
+        .maybeSingle();
+      assertNoDbError(app, reflected.error, "check today's reflection");
+      if (!reflected.data) {
+        const title = (active.data.journeys as { title?: string } | null)?.title ?? "your Journey";
+        text = `You haven't continued "${title}" yet today — want to pick it back up?`;
+      }
+    }
+
+    const { error: saveError } = await serviceClient
+      .from("ask_jainam_checkins")
+      .upsert({ user_id: userId, day: today, text }, { onConflict: "user_id,day" });
+    assertNoDbError(app, saveError, "save check-in");
+
+    return { checkin: text };
+  });
+
+  // Proactive conversation opener (added 2026-09-14; gating loosened
+  // 2026-09-16 per user request — "as soon as user opens it, it should
+  // promptly ask... it can be random but not repeated"). Fires basically
+  // every time the seeker opens Ask Jainam after a real gap in the
+  // conversation, not just once a day: gated purely by how long it's been
+  // since the *last message in the thread* (which the opener itself
+  // becomes), so it self-throttles without a separate "already asked
+  // today" table — reopening the screen seconds later sees its own fresh
+  // opener as the last message and correctly stays quiet, while reopening
+  // after OPENER_COOLDOWN_MS of real inactivity gets a new one. A brand-new
+  // user with no real history yet gets null here — their seed conversation
+  // already serves as the opener.
+  app.post("/ask-jainam/opener", { preHandler: app.authenticate }, async (request) => {
+    const userId = request.user!.id;
+
+    const historyRes = await serviceClient
+      .from("chat_messages")
+      .select(MSG_COLS)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    assertNoDbError(app, historyRes.error, "load chat history for opener");
+    const rows = (historyRes.data ?? []) as MsgRow[];
+    if (rows.length === 0) return { opener: null };
+
+    const msSinceLastMessage = Date.now() - new Date(rows[0].created_at).getTime();
+    if (msSinceLastMessage < OPENER_COOLDOWN_MS) return { opener: null };
+
+    const history = rows.slice().reverse().map(toMessage);
+    const { memory, journeyTheme } = await loadCompanionContext(userId);
+    const bhajans = await loadBhajanRefs();
+    // Avoid repeating the same offline-fallback greeting back-to-back —
+    // real LLM replies vary naturally, but the small template pool doesn't.
+    const lastGuruText = rows.find((r) => r.role === "guru")?.text;
+    const reply = await getGuruOpener(history, { bhajans, memory, journeyTheme, avoidOfflineText: lastGuruText });
+    await saveMemoryUpdate(app, userId, reply);
+
+    const { data: inserted, error: insertError } = await serviceClient
+      .from("chat_messages")
+      .insert(guruReplyRow(userId, reply, new Date().toISOString()))
+      .select(MSG_COLS)
+      .single();
+    assertNoDbError(app, insertError, "save opener message");
+
+    return { opener: toMessage(inserted as MsgRow) };
   });
 };
 

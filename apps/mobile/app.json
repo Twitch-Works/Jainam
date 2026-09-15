@@ -53,7 +53,15 @@
           }
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Jainam uses your location to find nearby Jain Sthanaks."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

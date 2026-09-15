@@ -117,6 +117,40 @@ without touching `LLM_PROVIDER`.
   unless confident, but this needs spot-checking on real traffic before it's
   trusted. Consider a small eval set of seeker questions. Run it against each
   provider you might ship.
+- [ ] **Companion-mode additions (2026-09-13, Phase 8) — needs its own eval
+  pass, not just the base reply quality above.** `SYSTEM_PROMPT` now also
+  carries explicit guardrail rules (never invent a citation/lineage/
+  authority; phrase contested points as "one interpretation holds…"; point
+  toward a real teacher for sensitive questions — not on every reply) and a
+  `memoryUpdate` field the model fills in to consolidate a per-user summary
+  (`guru_memory` table) across turns. Both are prompt-only — nothing
+  code-enforces them. Before trusting this in production: (a) test the
+  guardrail wording actually holds under adversarial/leading questions, not
+  just cooperative ones; (b) spot-check that `memoryUpdate` summaries stay
+  accurate and don't drift/hallucinate details the seeker never said,
+  especially over many turns; (c) the offline fallback (`getMockGuruReply`)
+  never updates memory or applies the guardrail language, since it doesn't
+  go through the model — acceptable for now (it's template text, not
+  freeform generation) but note the gap if the fallback becomes the
+  common path (see the credit-balance issue above).
+- [ ] **Proactive opener (2026-09-14) — same eval gap, plus its own risk.**
+  `getGuruOpener()` (`apps/api/src/lib/guru.ts`) generates the guru's
+  in-chat greeting to a returning seeker, once per UTC day
+  (`POST /api/ask-jainam/opener`), from the seeker's memory summary and a
+  rendered note of the most recent exchange — not a real user message. This
+  is a *higher* hallucination-risk surface than a normal reply: a normal
+  reply responds to something the seeker actually said, while an opener is
+  the model speaking first, with more room to imagine detail it doesn't
+  actually have (the wrong day-of-week, a fabricated "you mentioned…", an
+  invented name). The prompt explicitly forbids inventing a name or a
+  memory detail (`OPENER_INSTRUCTIONS`), but — same as the rest of this
+  section — that's prompt-only, not code-enforced. Spot-check real openers
+  for fabricated specifics before trusting this in production, and confirm
+  the cadence (once per UTC day, on the seeker's first visit that day) is
+  the desired frequency, not too naggy or too sparse. The offline fallback
+  (`getMockGuruOpener`) is fully generic (no memory access at all) so it
+  can't hallucinate, but also can't personalize — acceptable trade-off
+  while it's rare, same caveat as above if it becomes the common path.
 - [ ] **Cost / model** — defaults above are conservative-cheap for OpenAI /
   Gemini and house-default (`claude-opus-5`) for Anthropic. Measure quality on
   the eval set before locking a provider/model in.
@@ -309,11 +343,26 @@ a Sadhana row is tapped ("Log this practice?"). Review the chosen numbers:
   liberation"`. Confirm, or make it editable at onboarding.
 - [ ] **Vows** — `PATCH /api/me` accepts `vows: string[]`, but there's no
   vow-picker UI yet.
-- [ ] **Settings rows** in `profile.tsx` (Reminders / Voice & Language /
-  Theme / Privacy) are still non-functional display only. The
-  `user_preferences` blob (`..._user_preferences.sql`,
-  `GET/PUT /api/me/preferences`) is the place to wire real values — it
-  already stores the last-chosen Pratikramaṇa type/length.
+- [x] **Settings rows** in `profile.tsx` — **fixed 2026-09-14** (this was
+  flagged by the user as suspected hardcoded/fake dashboard data during an
+  app-wide static-data audit). Reminders and Voice & Language were a
+  literal `{ id, label, value: "On"/"Hindi"/... }` array baked into the
+  component, disconnected from any real state. Now: **Reminders** reads/
+  writes `preferences.remindersEnabled` (new key in the existing
+  `user_preferences` jsonb blob — no migration needed — via
+  `GET`/`PUT /api/me/preferences`), tappable to toggle, defaults to on; the
+  Explore section's previously no-op "Reminders" row (`onPress={() => {}}`)
+  now toggles the same preference. **Voice & Language** reads/writes the
+  app's real `useLanguage()` state (already used everywhere else — Sādhanā,
+  Pratikramaṇa) instead of a hardcoded "Hindi" string, tappable to toggle
+  hi/en. **Theme** and **Privacy** remain static display rows, intentionally
+  — Theme is genuinely fixed ("Light" is the only value; PLAN.md §2 forbids
+  building dark mode unless separately requested, so there's nothing to
+  wire up) and Privacy has no management screen built yet, so it no longer
+  shows a chevron implying it's tappable when nothing happens. No actual
+  reminder *notifications* are sent yet — this only persists the on/off
+  preference; wiring real push/local notifications is separate, unbuilt
+  work.
 - [ ] **`continue_reading`** is a single global content row — should become
   per-user reading progress.
 
@@ -477,3 +526,157 @@ while another audio surface plays (`MeditationTimer` with an ambience track,
   bhajan players suspend it. Japa / mantra sessions and `TimerSession` have
   no audio today, so the hum continues under them; revisit if that feels
   wrong once those get sound.
+
+## 15. 🔴 / 🟠 Journeys — titles, descriptions & reflection prompts
+
+**Files:** `apps/api/src/seed/journeys.ts` · route `apps/api/src/routes/journeys.ts`
+· UI in `apps/mobile/app/(tabs)/journeys.tsx`, `apps/mobile/app/journeys/`
+
+Added 2026-09-13 (PLAN.md §4.11, Phase 7 of the strategic-pivot rewrite);
+extended 2026-09-16 (user request — Today's intent chips silently fell back
+to the same "Stillness" suggestion for every intent that had no matching
+journey theme). **Seven journeys now**, each 5 days, built by sequencing
+existing guided practices (Samayik, Khāyotsarga, Anupreksha, Japa,
+Pratikramaṇa) with a new reflection prompt per day: **Stillness**,
+**Aparigraha**, **Preparing for Pratikraman** (2026-09-13), plus
+**Forgiveness**, **Clarity**, **Gratitude**, **Strength** (2026-09-16) — the
+four added specifically so every Today intent chip (§4.1 addendum) now has
+a real matching journey, not just the first one in the list.
+
+- [ ] 🔴 **Reflection prompts** — entirely AI-drafted, not sourced from a
+  teacher or text. Check they're doctrinally sound and in an appropriate
+  register for a devotional practice, not generic self-help phrasing.
+- [ ] 🟠 **Day titles / journey descriptions** — AI-drafted editorial copy
+  (e.g. "Open Hands", "The Weight of Wanting"). Confirm tone matches the
+  brand voice (PLAN.md §1: "warm, unhurried, sacred — never gamified-loud").
+- [ ] 🟠 **Which practice anchors which day** — the sequencing (e.g.
+  Khāyotsarga → Samayik → Anupreksha → Japa → Pratikramaṇa for "Preparing
+  for Pratikraman") is a reasonable-seeming narrative arc invented for this
+  pass, not a traditional prescribed order. Confirm it makes sense
+  pedagogically.
+- [ ] 🔌 **English only** — no Hindi (`hi`) translations yet, unlike
+  Sadhana/Pratikramaṇa content which are already fully bilingual
+  (`sadhana_practice_translations` / `pratikraman_step_translations`
+  pattern). Adding Hindi means a `journey_translations` /
+  `journey_day_translations` migration mirroring that pattern — flagged as
+  a follow-up, not done in Phase 7 to keep the phase's scope bounded.
+- [ ] 🔌 Of the 6 launch journeys named in the original strategy review
+  (Stillness, Ahimsa in Daily Life, Aparigraha, Forgiveness, Mindful
+  Speech, Preparing for Paryushan), "Ahimsa in Daily Life", "Mindful
+  Speech" and a real "Preparing for Paryushan" (tied to the actual
+  observance) are still not written. The 2026-09-16 additions (Forgiveness,
+  Clarity, Gratitude, Strength) were driven by matching Today's 5 intent
+  chips exactly, not by that original 6-journey list — Forgiveness now
+  covers one item from both lists; Clarity/Gratitude/Strength are a
+  different taxonomy (the intent picker's) layered on top. Same AI-drafted
+  caveat as above applies to all four.
+
+## 16. 🔴 / 🔌 Today's Significance — AI-computed occasion + "Living Today" guidance
+
+**Files:** `apps/api/src/lib/jainCalendar.ts` (`getJainCalendarSignificance`)
+· `apps/api/src/seed/data.ts` (`dailyGuidance`) · route
+`apps/api/src/routes/calendar.ts` (`GET /calendar/today`) · UI in
+`apps/mobile/app/(tabs)/index.tsx`
+
+Added 2026-09-14 (user request: Today should show "importance of today as
+per Jain calendar... if it's not a special day, [tell users] how they can
+live today to find their inner peace"); the occasion side became
+AI-computed on 2026-09-15 (user request: "use the ai chatbot APIs that we
+have defined to fetch the jain calendar" instead of leaving it wired-but-
+empty on `calendar_events`); made tappable 2026-09-16 (user request — the
+card should link to a real practice when the guidance suggests one, same
+as Ask Jainam's suggested-practice tiles). The whole card is now wrapped
+in a `Pressable` when there's a real destination: an occasion → Jain
+Calendar (`/calendar`); a guidance tip with a `practiceRef` (new
+`daily_guidance.practice_ref` column, migration `20260916020000`, same
+`SuggestedPracticeRef` enum Ask Jainam uses) → that practice's screen. A
+tip with no fitting practice stays a plain, non-interactive card — no
+forced/fake chevron, same "only show interactivity when there's a real
+destination" rule used for Profile's settings rows. Only 4 of the 10
+hand-seeded tips have a `practiceRef` (the rest genuinely don't map to a
+single practice — e.g. "Eat With Awareness," "See Another's Truth");
+`getJainCalendarSignificance()`'s prompt now also lets the AI set one,
+with the same "omit rather than force a weak match" instruction. Current
+resolution order per request, see the route's own comment for the full
+chain: a curated `calendar_events` row →
+a `daily_guidance` row already pinned to today → **ask the same LLM
+providers Ask Jainam uses** (`getJainCalendarSignificance`, its own
+provider-fallback chain mirroring `guru.ts`'s, reusing the exported
+client/chain/timeout helpers) → the existing rotating `daily_guidance` pool
+as the final fallback.
+
+- [ ] 🔴 **The AI-computed occasion claim is the highest-risk item in this
+  whole file.** Precise Jain festival dates follow a lunisolar calendar
+  that shifts every Gregorian year — this is exactly the kind of
+  calculation an LLM is prone to getting confidently wrong (hallucinating
+  a plausible-sounding but incorrect date), and a wrong "today is
+  Paryushan" claim is far more damaging than a missed one. The system
+  prompt (`SYSTEM_PROMPT` in `jainCalendar.ts`) explicitly instructs the
+  model to bias hard toward `isSpecialDay: false` when not genuinely
+  confident, but — same caveat as everywhere else in this file — that's
+  prompt-only, nothing code-enforces it. **Do not treat an AI-reported
+  occasion as authoritative without spot-checking it against a real
+  panchang before this ships.** An AI-detected occasion is deliberately
+  **not** cached into `calendar_events` (so a bad guess can't contaminate
+  the curated Jain Calendar screen, §4.9) — it's recomputed on each
+  request that reaches this branch, so a bad answer self-corrects on the
+  next call rather than persisting.
+- [ ] 🔴 **AI-generated "Living Today" guidance is cached for the rest of
+  the day** (upserted into `daily_guidance` with `for_date = today`) the
+  first time any user's request reaches that branch — meaning one
+  unreviewed AI answer becomes what *every* user sees for the rest of that
+  day. Lower risk than the occasion claim (practical/generic advice, not a
+  factual date claim) but still unreviewed generated content reaching
+  users automatically, with no human in the loop before it's cached.
+- [ ] 🔴 **Hand-seeded `dailyGuidance` pool (10 entries)** — still the
+  final fallback when every provider fails/is unconfigured. AI-drafted,
+  not sourced from a teacher or text (same caveat as the Journeys
+  reflection prompts, REVIEW.md §15).
+- [ ] 🔌 A curated `calendar_events` row still wins over everything if one
+  is ever added with a real `event_date` — nothing here blocks resolving
+  §4/§9 item 4 (a real Tithi-based source) the "proper" way later; this AI
+  path is a stopgap, not a replacement for that.
+- [ ] English only, no Hindi — same gap as Journeys (§15).
+- [ ] No rate limiting on this endpoint specifically — it's unauthenticated
+  (`GET /calendar/today` has no `preHandler: app.authenticate`), so an
+  abusive caller could force repeated LLM calls before the per-day cache
+  kicks in. Same general gap as Ask Jainam (REVIEW.md §2a).
+
+## 17. 🔴 Jain Sthanak Locator — placeholder location data
+
+**Files:** `apps/api/src/seed/sthanaks.ts` · route
+`apps/api/src/routes/sthanaks.ts` · UI in
+`apps/mobile/app/sthanak-locator.tsx`
+
+Added 2026-09-17, user-requested. Before building, the user was explicitly
+asked (not silently decided) two questions: which map provider, and where
+the location data comes from — see PLAN.md §4.13 for the full reasoning.
+They chose the free OpenStreetMap/Leaflet map (no API key) and a small
+placeholder dataset, explicitly flagged rather than presented as real.
+
+- [ ] 🔴 **All 6 seeded entries are unverified.** Names are of real Jain
+  community organizations the model has some general awareness of
+  (Jain Center of Northern California, Jain Center of America, Jain
+  Society of Metropolitan Chicago, Jain Center of Southern California,
+  Siddhachalam, Jain Society of Houston) — but nothing about them has been
+  confirmed against a live source: not current existence, not exact name
+  spelling, not which Jain tradition(s) each actually serves
+  (Sthānakvāsī vs. Mūrtipūjak — many US "Jain Centers" house both a
+  derasar and a Sthānak/upashray under one roof; this distinction is not
+  tracked per row at all). **Coordinates are city-center approximations,
+  not real addresses** — deliberately, to avoid presenting false precision
+  for a physical place someone might actually try to visit. Every row's
+  `note` field carries an "unverified" flag surfaced in the app itself
+  (not just here), and the locator screen has its own always-visible
+  disclaimer banner.
+- [ ] 🔌 Only 6 entries, all US-based — nowhere near comprehensive. This is
+  explicitly a placeholder set, not an attempt at real coverage; needs a
+  real, ideally community-sourced dataset (the user could supply one, or
+  point to an existing directory to seed from) before this is genuinely
+  useful.
+- [ ] 🔌 "Nearby" sorting is a straight haversine distance calculation
+  against a static 6-row table — fine at this scale, would need real
+  indexing (PostGIS or similar) if the dataset grows meaningfully.
+- [ ] No moderation/reporting path if a listed location turns out to be
+  wrong, closed, or renamed — worth having before this is public-facing,
+  given it's real-world navigation data.

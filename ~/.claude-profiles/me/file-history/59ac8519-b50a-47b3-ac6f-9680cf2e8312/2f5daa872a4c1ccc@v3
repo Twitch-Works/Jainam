@@ -1,0 +1,19 @@
+---
+name: jainam-infra-reference
+description: Where Jainam's API is deployed, required env vars, and local dev commands
+metadata:
+  type: reference
+---
+
+**Local dev:** `pnpm install` → env files (`cp .env.example .env`, `cp apps/mobile/.env.example apps/mobile/.env`) → `pnpm db:start` → `pnpm db:migrate` → `pnpm db:seed` (or `pnpm db:reset` for local-only reset) → `pnpm dev` (Turborepo TUI: API :4000 + Expo + shared watcher). Needs Node ≥20, pnpm 9, Docker (for local Supabase).
+
+**Production deploy:** `apps/api` deploys to **Vercel as its own project**, root directory set to `apps/api` (the Expo app ships separately, not via Vercel). Config: `apps/api/vercel.json`, `apps/api/api/index.ts` (thin wrapper since Vercel has no persistent-server mode). Required env vars on Vercel: `APP_ENV=production`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `LLM_PROVIDER` + its key (`ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`GEMINI_API_KEY` + optional `*_MODEL`). Never set `SUPABASE_DB_URL` there (local-only, used by `db:migrate`). After deploy, point the mobile app at it via `EXPO_PUBLIC_API_URL` in `apps/mobile/.env`.
+
+Migrations/seeds always run from a workstation against the hosted DB (`pnpm db:migrate` / `db:seed` / `db:bhajans` / `db:sadhana-audio`) — Vercel only ever runs the API itself.
+
+Note: `getGuruReply`'s per-provider fallback timeout is 30s each; a fully-failing provider chain can exceed Vercel's 60s function limit — only configure the provider(s) actually in use.
+
+**This machine's local `.env` has a working `SUPABASE_DB_URL` (and `psql` is on PATH)**, pointed at the hosted project `wtigpfjyjlrtxpqdfdxj.supabase.co` — confirmed 2026-09-16. So `pnpm db:migrate` and `pnpm db:seed` can be run directly from this session to apply/verify schema and content changes, not just written and handed to the user. Check this is still true at the start of a session rather than assuming DB access is unavailable — an earlier session (2026-09-13/14) wrongly assumed no local Supabase access and left several migrations unapplied for days until the user hit real runtime errors from missing tables.
+
+**Why:** this isn't derivable from reading current code alone (it's operational/deploy knowledge), and recent commit history (`apk update`, `api vercel upadte`, `server error fix`) suggests deploy/infra work is an active area.
+**How to apply:** reference this before touching `apps/api/vercel.json`, env var setup, or diagnosing a production API issue. See [[jainam-review-priorities]] for the related fact that the Anthropic key was hitting a credit-balance error.

@@ -1,0 +1,319 @@
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import { ScreenContainer } from "@/components/ScreenContainer";
+import { Card } from "@/components/Card";
+import { IconTile } from "@/components/IconTile";
+import { SectionHeader } from "@/components/SectionHeader";
+import { PracticeListItem } from "@/components/PracticeListItem";
+import { Chip } from "@/components/Chip";
+import { BrandMark } from "@/components/BrandMark";
+import {
+  MeditateIcon,
+  AhimsaHandIcon,
+  ChantIcon,
+  ChevronRightIcon,
+  LotusIcon,
+  BookIcon,
+} from "@/components/icons";
+import { colors, radius, spacing, type } from "@/theme";
+import { useActiveJourney, useBhajans, useJourneys, useSadhana, useThoughtOfTheDay } from "@/hooks/data";
+import { useLanguage } from "@/lib/language";
+
+// PLAN.md §4.1 addendum (Phase 7) — five quiet intents; picking one is a
+// light touch for now (visually highlights the matching suggested journey,
+// if any), not a full recommendation-engine input yet.
+const INTENTS = ["Stillness", "Forgiveness", "Clarity", "Gratitude", "Strength"] as const;
+
+export default function TodayScreen() {
+  const [intent, setIntent] = useState<(typeof INTENTS)[number] | null>(null);
+  const thought = useThoughtOfTheDay();
+  const { lang } = useLanguage();
+  const sadhana = useSadhana(lang);
+  const bhajans = useBhajans();
+  const active = useActiveJourney();
+  const journeys = useJourneys();
+  const nextPractice = sadhana.data?.suggested ?? null;
+  const bhajanCount = bhajans.data?.bhajans.length ?? 0;
+  const activeJourney = active.data?.active ?? null;
+
+  const suggestedJourney =
+    (intent && journeys.data?.journeys.find((j) => j.theme.toLowerCase() === intent.toLowerCase())) ??
+    journeys.data?.journeys[0] ??
+    null;
+
+  return (
+    <ScreenContainer>
+      <View style={styles.greetingRow}>
+        <Text style={styles.greeting}>Pranam 🙏</Text>
+        <BrandMark size={40} />
+      </View>
+      <Text style={styles.headline}>Return to{"\n"}your center</Text>
+      <Text style={styles.subheadline}>A moment of stillness can transform your entire day.</Text>
+
+      <View style={styles.intentRow}>
+        {INTENTS.map((label) => (
+          <Chip key={label} label={label} active={intent === label} onPress={() => setIntent(label === intent ? null : label)} />
+        ))}
+      </View>
+
+      {activeJourney ? (
+        <Pressable
+          onPress={() => router.push(`/journeys/${activeJourney.journey.slug}/day/${activeJourney.currentDay}`)}
+          accessibilityRole="button"
+        >
+          <LinearGradient
+            colors={[colors.goldLight, colors.gold, colors.goldDeep]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.hero}
+          >
+            <LotusIcon size={40} color={colors.cream} strokeWidth={1.2} />
+            <Text style={styles.heroContinueLabel}>Continue</Text>
+            <Text style={styles.heroContinueTitle}>{activeJourney.journey.title}</Text>
+            <Text style={styles.heroContinueSub}>
+              Day {activeJourney.currentDay} of {activeJourney.journey.lengthDays}
+            </Text>
+          </LinearGradient>
+        </Pressable>
+      ) : (
+        <LinearGradient
+          colors={[colors.goldLight, colors.gold, colors.goldDeep]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.hero}
+        >
+          <View style={styles.heroIconWrap}>
+            <MeditateIcon size={64} color={colors.cream} strokeWidth={1.2} />
+          </View>
+        </LinearGradient>
+      )}
+
+      <Card style={styles.thoughtCard}>
+        <Text style={styles.thoughtLabel}>THOUGHT OF THE DAY</Text>
+        <Text style={styles.thoughtSanskrit}>{thought.data?.transliteration ?? "…"}</Text>
+        <Text style={styles.thoughtTranslation}>{thought.data?.translation ?? ""}</Text>
+        {thought.data ? (
+          <Text style={styles.thoughtSource}>
+            {"—"} {thought.data.source}
+          </Text>
+        ) : null}
+      </Card>
+
+      {!activeJourney && suggestedJourney ? (
+        <Pressable onPress={() => router.push(`/journeys/${suggestedJourney.slug}`)} accessibilityRole="button">
+          <Card style={styles.journeyCard}>
+            <Text style={styles.journeyLabel}>START A JOURNEY</Text>
+            <Text style={styles.journeyTitle}>{suggestedJourney.title}</Text>
+            <Text style={styles.journeyDescription}>{suggestedJourney.description}</Text>
+          </Card>
+        </Pressable>
+      ) : null}
+
+      <Pressable onPress={() => router.push("/ask-jainam")} accessibilityRole="button">
+        <Card style={styles.companionCard}>
+          <View style={styles.companionIcon}>
+            <BookIcon />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.companionTitle}>Your daily companion</Text>
+            <Text style={styles.companionSub}>Ask anything — your inner dialogue, guided by Jain wisdom.</Text>
+          </View>
+          <ChevronRightIcon />
+        </Card>
+      </Pressable>
+
+      <SectionHeader title="More ways to connect" />
+      <View style={styles.quickActions}>
+        <IconTile icon={<MeditateIcon />} label="Meditate" onPress={() => router.push("/meditate")} />
+        <IconTile icon={<AhimsaHandIcon />} label="Pratikraman" onPress={() => router.push("/pratikraman")} />
+        <IconTile icon={<BookIcon />} label="Ask Jainam" onPress={() => router.push("/ask-jainam")} />
+        <IconTile icon={<ChantIcon />} label="Chant" onPress={() => router.push("/(tabs)/journeys")} />
+      </View>
+
+      <SectionHeader
+        title="Suggested Practice"
+        actionLabel="View All"
+        onAction={() => router.push("/(tabs)/journeys")}
+      />
+      {nextPractice ? (
+        <PracticeListItem
+          icon={<LotusIcon />}
+          title={nextPractice.title}
+          description={nextPractice.description}
+          duration={nextPractice.duration}
+          onPress={() => router.push(`/sadhana/${nextPractice.id}`)}
+        />
+      ) : null}
+
+      <SectionHeader
+        title="Bhajans"
+        actionLabel="View All"
+        onAction={() => router.push("/bhajans")}
+      />
+      <Pressable onPress={() => router.push("/bhajans")} accessibilityRole="button">
+        <Card style={styles.bhajanCard}>
+          <View style={styles.bhajanIcon}>
+            <ChantIcon />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.bhajanTitle}>Devotional bhajans</Text>
+            <Text style={styles.bhajanSub}>
+              {bhajanCount > 0 ? `${bhajanCount} songs to ` : "Songs to "}read along and play.
+            </Text>
+          </View>
+          <ChevronRightIcon />
+        </Card>
+      </Pressable>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  greetingRow: {
+    marginTop: spacing.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  greeting: {
+    ...type.labelMd,
+    color: colors.textSecondary,
+  },
+  headline: {
+    ...type.displayXl,
+    color: colors.textPrimary,
+    marginTop: spacing.xs,
+  },
+  subheadline: {
+    ...type.bodyMd,
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
+  },
+  intentRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginBottom: spacing.md,
+  },
+  hero: {
+    minHeight: 200,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.md,
+    paddingVertical: spacing.lg,
+  },
+  heroIconWrap: {
+    opacity: 0.9,
+  },
+  heroContinueLabel: {
+    ...type.caption,
+    color: colors.cream,
+    marginTop: spacing.sm,
+    opacity: 0.85,
+  },
+  heroContinueTitle: {
+    ...type.displayMd,
+    color: colors.cream,
+    marginTop: spacing.xxs,
+    textAlign: "center",
+  },
+  heroContinueSub: {
+    ...type.bodySm,
+    color: colors.cream,
+    marginTop: spacing.xxs,
+    opacity: 0.9,
+  },
+  thoughtCard: {
+    marginBottom: spacing.lg,
+  },
+  thoughtLabel: {
+    ...type.caption,
+    color: colors.goldDeep,
+    marginBottom: spacing.xs,
+  },
+  thoughtSanskrit: {
+    ...type.displaySm,
+    color: colors.textPrimary,
+  },
+  thoughtTranslation: {
+    ...type.bodyMd,
+    color: colors.textSecondary,
+    marginTop: 4,
+  },
+  thoughtSource: {
+    ...type.bodySm,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+  },
+  journeyCard: {
+    marginBottom: spacing.lg,
+  },
+  journeyLabel: {
+    ...type.caption,
+    color: colors.goldDeep,
+  },
+  journeyTitle: {
+    ...type.displaySm,
+    color: colors.textPrimary,
+    marginTop: spacing.xxs,
+  },
+  journeyDescription: {
+    ...type.bodySm,
+    color: colors.textSecondary,
+    marginTop: spacing.xxs,
+  },
+  companionCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  companionIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  companionTitle: {
+    ...type.labelMd,
+    color: colors.textPrimary,
+  },
+  companionSub: {
+    ...type.bodySm,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  quickActions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: spacing.xl,
+  },
+  bhajanCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginTop: spacing.sm,
+  },
+  bhajanIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bhajanTitle: {
+    ...type.labelMd,
+    color: colors.textPrimary,
+  },
+  bhajanSub: {
+    ...type.bodySm,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+});

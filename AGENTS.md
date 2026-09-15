@@ -36,6 +36,10 @@ Expo/Metro get a flat `node_modules`.
   AsyncStorage (web).
 - **react-native-svg** for iconography, **expo-linear-gradient** for
   gradients, **@expo-google-fonts/{playfair-display,inter}** via `expo-font`.
+- **expo-location** (device position) + **react-native-webview** (embeds a
+  Leaflet/OpenStreetMap page — the Jain Sthanak Locator, no native maps SDK
+  or API key). Both are Expo-Go-compatible config-plugin packages, added
+  2026-09-17 — no dev-client/EAS build required.
 
 **`apps/api` (@jainam/api):**
 - **Fastify 5 + TypeScript** (ESM, `moduleResolution: NodeNext` → use

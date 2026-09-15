@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router";
 import { StyleSheet } from "react-native";
 import { colors, fontFamily } from "@/theme";
-import { HomeIcon, MeditateIcon, BookIcon, InsightsIcon, ProfileIcon } from "@/components/icons";
+import { HomeIcon, LotusIcon, BookIcon, InsightsIcon, ProfileIcon } from "@/components/icons";
 
 export default function TabsLayout() {
   return (
@@ -17,15 +17,15 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: "Today",
           tabBarIcon: ({ color }) => <HomeIcon color={color} size={22} />,
         }}
       />
       <Tabs.Screen
-        name="sadhana"
+        name="journeys"
         options={{
-          title: "Sadhana",
-          tabBarIcon: ({ color }) => <MeditateIcon color={color} size={22} />,
+          title: "Journeys",
+          tabBarIcon: ({ color }) => <LotusIcon color={color} size={22} />,
         }}
       />
       <Tabs.Screen

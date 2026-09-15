@@ -1,0 +1,5 @@
+- [Project overview](project_overview.md) — what Jainam is, phase status (0–5.6 done, Phase 6 backlog untouched) as of 2026-09-13
+- [Workflow rules](jainam_workflow_rules.md) — mandatory process from CLAUDE.md/AGENTS.md (phase order, typecheck/lint, checklist updates, no invented scope)
+- [Open questions](jainam_open_questions.md) — standing product decisions to flag, not silently resolve (Kundli, calendar data, photography, Ask Jainam prompt scope)
+- [Review priorities](jainam_review_priorities.md) — top unverified/placeholder content from REVIEW.md (Pratikramaṇa, Ask Jainam citations, Kundli remedies, Wisdom Library, Sadhana, Bhajans)
+- [Infra reference](jainam_infra_reference.md) — local dev setup + Vercel deploy for apps/api, required env vars

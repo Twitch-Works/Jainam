@@ -31,6 +31,7 @@ async function main() {
   await replace("core_beliefs", data.coreBeliefs);
   await replace("continue_reading", data.continueReading);
   await replace("calendar_events", data.calendarEvents);
+  await replace("daily_guidance", data.dailyGuidance);
   await replace("pratikraman_types", data.pratikramanTypes);
   await replace("pratikraman_steps", data.pratikramanSteps); // cascade clears its translations
   await replace("pratikraman_step_translations", data.pratikramanStepTranslations, "step_id");
@@ -39,6 +40,9 @@ async function main() {
   await replace("kundli_guidance", data.kundliGuidance);
   await replace("ask_jainam_seed_messages", data.askJainamSeedMessages);
   await replace("meditation_sounds", data.meditationSounds);
+  await replace("journeys", data.journeys, "slug");
+  await replace("journey_days", data.journeyDays, "journey_slug"); // FK → journeys, seed after
+  await replace("jain_sthanaks", data.jainSthanaks);
   console.log("✓ content seeded");
 }
 

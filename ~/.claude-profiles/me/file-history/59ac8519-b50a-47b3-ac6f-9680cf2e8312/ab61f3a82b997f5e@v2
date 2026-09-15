@@ -1,0 +1,27 @@
+---
+name: jainam-static-data-audit
+description: 2026-09-14 app-wide audit for hardcoded/static data in apps/mobile, what was fixed vs. intentionally left static
+metadata:
+  type: project
+---
+
+The user asked (2026-09-14) for a full audit of `apps/mobile` to make sure nothing — "the user dashboard, the jain data and everything" — was static/hardcoded instead of backend-driven. Ran a thorough Explore-agent sweep of every screen under `apps/mobile/app/` plus `apps/mobile/src/components/` and `apps/mobile/src/data/`.
+
+**Result: the Phase 5.5 backend migration held up well.** `apps/mobile/src/data/` contains only a type re-export shim (no mock arrays). All 16 screens get their actual content from a `use*` react-query hook in `apps/mobile/src/hooks/data.ts` hitting the real API — no undocumented surprise hardcodes were found.
+
+**One genuine bug found and fixed:** `apps/mobile/app/(tabs)/profile.tsx` had a literal `settingsRows` array (`{ label: "Reminders", value: "On" }`, `{ label: "Voice & Language", value: "Hindi" }`, etc.) completely disconnected from real state — plus a no-op `onPress={() => {}}` on the Explore section's "Reminders" link. Fixed:
+- **Reminders** now reads/writes a new `remindersEnabled` key in the existing `user_preferences` jsonb blob (no migration needed, it's a flexible blob) via `GET`/`PUT /api/me/preferences`, tappable, defaults to on.
+- **Voice & Language** now reads/writes the app's real `useLanguage()` context (already used everywhere else in the app) instead of a hardcoded "Hindi" string.
+- Added a `ValueRow` component that only shows a chevron when there's a real `onPress` — Theme/Privacy rows lost their (previously-fake) chevron since neither is actually wired to anything.
+- Full details/rationale in `REVIEW.md`'s Settings-rows entry (§7) and this session's commit.
+
+**Left intentionally static — these are NOT bugs, don't silently "fix" them:**
+- **Theme = "Light"** — genuinely fixed by brand (`PLAN.md` §2 explicitly forbids building dark mode unless separately requested). Nothing to wire up.
+- **Privacy = "Manage"** — no privacy-management screen exists in the app at all; building one would be new scope, not a bug fix. Left as an inert informational label (no chevron).
+- **Kundli's diamond chart geometry** — decorative/illustrative by design, blocked on choosing a real Jain-jyotiṣ computation source (`PLAN.md` §9 item 3, still unanswered).
+- **Jain Calendar events** — real API-driven component, but the underlying seed data has no real dates yet, blocked on choosing a Tithi-based calendar data source (`PLAN.md` §9 item 4, still unanswered).
+- **Onboarding intro copy** — static marketing/instructional text (already flagged AI-drafted in `REVIEW.md` §14); this is copy, not user/dashboard data, so it's out of scope for this kind of fix.
+- Small UI-config arrays (Today's 5 intent-picker labels, Meditate's duration-picker options) are fixed choice sets, not content data — not a violation.
+
+**Why:** the user's concern was specific and worth remembering verbatim, since it's the kind of thing that could resurface ("didn't you already check this?") — and the boundary between "genuinely broken" vs "correctly static by product decision" matters so a future session doesn't either re-do this audit from scratch or mistakenly "fix" something that's static on purpose.
+**How to apply:** if asked again about hardcoded/mock data in Jainam, start from this memory rather than re-auditing blind — only the profile.tsx settings were a real bug, and it's fixed. Kundli/Calendar staying static is a known, open product decision (see [[jainam-open-questions]]), not unfinished engineering work.

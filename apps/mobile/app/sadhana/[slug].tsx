@@ -20,7 +20,7 @@ export default function SadhanaSessionScreen() {
 
   const leave = useCallback(() => {
     if (router.canGoBack()) router.back();
-    else router.replace("/(tabs)/sadhana");
+    else router.replace("/(tabs)/journeys");
   }, []);
 
   const finishTimer = useCallback(

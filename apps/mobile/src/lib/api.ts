@@ -21,7 +21,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     res = await fetch(`${BASE_URL}${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        // Only when there's an actual body — Fastify's default JSON parser
+        // rejects `Content-Type: application/json` on a body-less request
+        // (e.g. POST /journeys/:slug/start, POST /ask-jainam/opener) with
+        // FST_ERR_CTP_EMPTY_JSON_BODY.
+        ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },

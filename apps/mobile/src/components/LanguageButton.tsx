@@ -8,6 +8,10 @@ import { colors, radius } from "@/theme";
  * Floating language toggle — stacked just above the ambient-Oṃ button. Shows
  * the active content language (हिं by default); tap to switch मंत्र / Pratikramaṇa
  * text between Hindi and English.
+ *
+ * On Ask Jainam specifically, bottom-right sits directly over the message
+ * input's send button, so both this and `AmbientOmButton` move to the
+ * top-right there instead, keeping the same relative stacking order.
  */
 export function LanguageButton() {
   const { lang, toggle } = useLanguage();
@@ -17,6 +21,7 @@ export function LanguageButton() {
   if (group === undefined || group === "onboarding") return null;
 
   const inTabs = group === "(tabs)";
+  const isAskJainam = group === "ask-jainam";
 
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
@@ -27,7 +32,9 @@ export function LanguageButton() {
         accessibilityLabel={lang === "hi" ? "Switch to English" : "हिंदी में देखें"}
         style={({ pressed }) => [
           styles.fab,
-          { bottom: (inTabs ? 96 : 28) + insets.bottom + 56 },
+          isAskJainam
+            ? { top: insets.top + 8 }
+            : { bottom: (inTabs ? 96 : 28) + insets.bottom + 56 },
           pressed && styles.pressed,
         ]}
       >

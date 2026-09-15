@@ -1,0 +1,802 @@
+<ide_diagnostics>[
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 1,
+    "column": 13,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 14,
+    "column": 13,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 18,
+    "column": 20,
+    "message": "\"Shree\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 18,
+    "column": 26,
+    "message": "\"Mandir\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 18,
+    "column": 63,
+    "message": "\"Headspace\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 24,
+    "column": 9,
+    "message": "\"gamified\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 29,
+    "column": 3,
+    "message": "\"jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 29,
+    "column": 33,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 40,
+    "column": 65,
+    "message": "\"pravachan\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 42,
+    "column": 23,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 45,
+    "column": 9,
+    "message": "\"puja\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 49,
+    "column": 29,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 51,
+    "column": 66,
+    "message": "\"practise\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 69,
+    "column": 34,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 70,
+    "column": 61,
+    "message": "\"Pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 72,
+    "column": 8,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 75,
+    "column": 15,
+    "message": "\"Sadhak\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 76,
+    "column": 29,
+    "message": "\"Gunasthana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 105,
+    "column": 13,
+    "message": "\"rgba\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 105,
+    "column": 52,
+    "message": "\"rgba\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 107,
+    "column": 34,
+    "message": "\"Kundli\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 111,
+    "column": 21,
+    "message": "\"Playfair\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 112,
+    "column": 21,
+    "message": "\"wordmark\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 115,
+    "column": 37,
+    "message": "\"playfair\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 121,
+    "column": 10,
+    "message": "\"Playfair\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 143,
+    "column": 47,
+    "message": "\"Dharmachakra\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 144,
+    "column": 49,
+    "message": "\"Kundli\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 152,
+    "column": 35,
+    "message": "\"Dharmachakra\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 154,
+    "column": 6,
+    "message": "\"Wordmark\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 154,
+    "column": 19,
+    "message": "\"JAINAM\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 154,
+    "column": 29,
+    "message": "\"Playfair\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 155,
+    "column": 56,
+    "message": "\"Playfair\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 161,
+    "column": 16,
+    "message": "\"wordmark\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 167,
+    "column": 37,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 170,
+    "column": 7,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 171,
+    "column": 9,
+    "message": "\"Pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 171,
+    "column": 54,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 172,
+    "column": 3,
+    "message": "\"Kundli\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 172,
+    "column": 17,
+    "message": "\"Jyotish\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 176,
+    "column": 28,
+    "message": "\"Playfair\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 188,
+    "column": 46,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 190,
+    "column": 42,
+    "message": "\"jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 196,
+    "column": 59,
+    "message": "\"Ahiṃsā\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 197,
+    "column": 4,
+    "message": "\"Anekāntavāda\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 197,
+    "column": 18,
+    "message": "\"Aparigraha\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 197,
+    "column": 30,
+    "message": "\"Satya\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 197,
+    "column": 37,
+    "message": "\"Saṃyama\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 202,
+    "column": 18,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 210,
+    "column": 31,
+    "message": "\"jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 212,
+    "column": 52,
+    "message": "\"unmutes\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 213,
+    "column": 33,
+    "message": "\"jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 214,
+    "column": 67,
+    "message": "\"bhajan\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 217,
+    "column": 25,
+    "message": "\"synthesised\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 222,
+    "column": 17,
+    "message": "\"Pratikramaṇa\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 222,
+    "column": 55,
+    "message": "\"jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 225,
+    "column": 5,
+    "message": "\"Japa\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 225,
+    "column": 26,
+    "message": "\"Devanāgarī\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 228,
+    "column": 5,
+    "message": "\"Sādhanā\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 228,
+    "column": 27,
+    "message": "\"sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 230,
+    "column": 3,
+    "message": "\"normalised\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 230,
+    "column": 73,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 233,
+    "column": 5,
+    "message": "\"Pratikramaṇa\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 234,
+    "column": 13,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 235,
+    "column": 4,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 235,
+    "column": 59,
+    "message": "\"localised\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 239,
+    "column": 16,
+    "message": "\"refetches\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 242,
+    "column": 30,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 244,
+    "column": 2,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 247,
+    "column": 20,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 256,
+    "column": 20,
+    "message": "\"Pranam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 258,
+    "column": 4,
+    "message": "\"Subheadline\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 265,
+    "column": 33,
+    "message": "\"Parasparopagraho\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 265,
+    "column": 50,
+    "message": "\"Jivanam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 267,
+    "column": 17,
+    "message": "\"Tattvartha\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 272,
+    "column": 63,
+    "message": "\"Pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 273,
+    "column": 10,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 274,
+    "column": 59,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 275,
+    "column": 40,
+    "message": "\"Anupreksha\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 278,
+    "column": 28,
+    "message": "\"Pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 278,
+    "column": 48,
+    "message": "\"Pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 278,
+    "column": 65,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 279,
+    "column": 5,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 279,
+    "column": 26,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 279,
+    "column": 64,
+    "message": "\"Sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 284,
+    "column": 45,
+    "message": "\"Pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 284,
+    "column": 61,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 285,
+    "column": 7,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 285,
+    "column": 22,
+    "message": "\"jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 285,
+    "column": 45,
+    "message": "\"sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 285,
+    "column": 53,
+    "message": "\"japa\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 286,
+    "column": 26,
+    "message": "\"sadhana\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 290,
+    "column": 11,
+    "message": "\"Navkār\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 297,
+    "column": 13,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 303,
+    "column": 17,
+    "message": "\"Jainam\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 311,
+    "column": 39,
+    "message": "\"samayik\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 311,
+    "column": 51,
+    "message": "\"khayotsarga\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 311,
+    "column": 67,
+    "message": "\"anupreksha\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 312,
+    "column": 9,
+    "message": "\"japa\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 312,
+    "column": 31,
+    "message": "\"pratikraman\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  },
+  {
+    "filePath": "/Users/surajsingla/Documents/MyProjects/Twitch/Jainam/jainam/PLAN.md",
+    "line": 312,
+    "column": 63,
+    "message": "\"tappable\": Unknown word.",
+    "code": "",
+    "severity": "Information"
+  }
+]</ide_diagnostics>

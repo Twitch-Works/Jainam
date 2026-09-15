@@ -14,6 +14,8 @@ import askJainamRoutes from "./routes/ask-jainam.js";
 import practiceRoutes from "./routes/practice.js";
 import meditateRoutes from "./routes/meditate.js";
 import bhajanRoutes from "./routes/bhajans.js";
+import journeyRoutes from "./routes/journeys.js";
+import sthanakRoutes from "./routes/sthanaks.js";
 import devRoutes from "./routes/dev.js";
 
 /**
@@ -65,6 +67,8 @@ export async function buildApp(): Promise<FastifyInstance> {
       await api.register(practiceRoutes);
       await api.register(meditateRoutes);
       await api.register(bhajanRoutes);
+      await api.register(journeyRoutes);
+      await api.register(sthanakRoutes);
       if (!isProd) await api.register(devRoutes);
     },
     { prefix: "/api" },

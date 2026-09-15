@@ -66,6 +66,47 @@ export type MeditationSound = {
   loop: boolean;
 };
 
+// ── Journeys (PLAN.md §4.11, Phase 7) ───────────────────────────────────────
+export type Journey = {
+  slug: string;
+  title: string;
+  theme: string;
+  lengthDays: number;
+  description: string;
+};
+
+/** One day within a journey's day list — enough to render the day picker. */
+export type JourneyDaySummary = {
+  dayNumber: number;
+  title: string;
+  /** sadhana_practices.slug the day's guided session reuses, or null. */
+  practiceSlug: string | null;
+};
+
+export type JourneyDetail = Journey & {
+  days: JourneyDaySummary[];
+};
+
+/** A single day's full content — arrival copy + reflection prompt/answer. */
+export type JourneyDayContent = JourneyDaySummary & {
+  journeySlug: string;
+  reflectionPrompt: string;
+  /** The user's saved reflection for this day, if any (requires auth). */
+  reflection: string | null;
+};
+
+export type ActiveJourney = {
+  journey: Journey;
+  currentDay: number;
+  startedAt: string;
+};
+
+export type CompleteJourneyDayResult = {
+  ok: true;
+  currentDay: number;
+  completed: boolean;
+};
+
 // ── Bhajans ────────────────────────────────────────────────────────────────
 export type BhajanLyricLine = {
   text: string;
@@ -141,6 +182,16 @@ export type ChatHistoryPage = {
   nextCursor: string | null;
 };
 
+/** The day's proactive companion prompt (PLAN.md §4.2 addendum), or none. */
+export type AskJainamCheckin = {
+  checkin: string | null;
+};
+
+/** A generated proactive conversation-opener message, or null if none was needed. */
+export type AskJainamOpenerResult = {
+  opener: ChatMessage | null;
+};
+
 // ── Wisdom Library ─────────────────────────────────────────────────────────
 export type ThoughtOfTheDay = {
   transliteration: string;
@@ -201,6 +252,39 @@ export type CalendarEvent = {
   title: string;
   description: string;
   date?: string;
+};
+
+/** A rotating "how to live today" tip — Today's significance card fallback. */
+export type DailyGuidance = {
+  title: string;
+  text: string;
+  /** In-app practice this tip points to, when one genuinely fits — tap to begin it. */
+  practiceRef?: SuggestedPracticeRef;
+};
+
+/**
+ * Today's significance card (added 2026-09-14): a real Jain-calendar
+ * occasion for today if one is known, else a practical daily-guidance tip.
+ * Mutually exclusive — at most one of the two is set.
+ */
+export type TodaysSignificance = {
+  occasion: CalendarEvent | null;
+  guidance: DailyGuidance | null;
+};
+
+// ── Jain Sthanak Locator (added 2026-09-17) ─────────────────────────────────
+export type JainSthanak = {
+  id: string;
+  name: string;
+  /** Surfaced in the UI — this data is unverified placeholder content. */
+  note: string | null;
+  city: string;
+  region: string | null;
+  country: string;
+  latitude: number;
+  longitude: number;
+  /** Present only when returned from the "nearby" endpoint (device location given). */
+  distanceKm?: number;
 };
 
 // ── Pratikramaṇa ───────────────────────────────────────────────────────────
@@ -300,4 +384,6 @@ export type UserPreferences = {
   pratikramanType?: PratikramanTypeId;
   pratikramanLength?: PratikramanLength;
   lastTab?: string;
+  /** Practice-reminder notifications — Profile "Settings" row. Defaults to on. */
+  remindersEnabled?: boolean;
 };

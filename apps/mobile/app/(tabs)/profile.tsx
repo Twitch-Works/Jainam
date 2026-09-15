@@ -5,24 +5,24 @@ import { ScreenContainer } from "@/components/ScreenContainer";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
 import { SectionHeader } from "@/components/SectionHeader";
-import { ProfileIcon, ChevronRightIcon, BellIcon, CalendarIcon } from "@/components/icons";
+import { ProfileIcon, ChevronRightIcon, BellIcon, CalendarIcon, MapPinIcon } from "@/components/icons";
 import { AsyncBoundary } from "@/components/AsyncBoundary";
 import { colors, radius, spacing, type } from "@/theme";
-import { useMe } from "@/hooks/data";
+import { useMe, usePreferences, useSavePreferences } from "@/hooks/data";
 import { useAuth } from "@/lib/auth";
-
-const settingsRows = [
-  { id: "reminders", label: "Reminders", value: "On" },
-  { id: "language", label: "Voice & Language", value: "Hindi" },
-  { id: "theme", label: "Theme", value: "Light" },
-  { id: "privacy", label: "Privacy", value: "Manage" },
-];
+import { useLanguage } from "@/lib/language";
 
 export default function ProfileScreen() {
   const { data, isLoading, error, refetch } = useMe();
   const { signOut } = useAuth();
   const profile = data?.profile;
   const progress = profile && profile.xpToNext ? profile.xp / profile.xpToNext : 0;
+
+  const preferences = usePreferences();
+  const savePreferences = useSavePreferences();
+  const { lang, toggle: toggleLanguage } = useLanguage();
+  // Defaults to on until the user has ever saved a preference for it.
+  const remindersEnabled = preferences.data?.preferences.remindersEnabled ?? true;
 
   return (
     <ScreenContainer>
@@ -64,26 +64,35 @@ export default function ProfileScreen() {
             label="Jain Calendar"
             onPress={() => router.push("/calendar")}
           />
-          <SettingsRow icon={<BellIcon size={18} />} label="Reminders" last onPress={() => {}} />
+          <SettingsRow
+            icon={<MapPinIcon size={18} />}
+            label="Jain Sthanak Locator"
+            onPress={() => router.push("/sthanak-locator")}
+          />
+          <SettingsRow
+            icon={<BellIcon size={18} />}
+            label="Reminders"
+            last
+            onPress={() => savePreferences.mutate({ remindersEnabled: !remindersEnabled })}
+          />
         </Card>
 
         <SectionHeader title="Settings" />
         <Card padded={false} style={{ marginBottom: spacing.xl }}>
-          {settingsRows.map((row, index) => (
-            <View
-              key={row.id}
-              style={[
-                styles.settingsRow,
-                index === settingsRows.length - 1 && { borderBottomWidth: 0 },
-              ]}
-            >
-              <Text style={styles.settingsLabel}>{row.label}</Text>
-              <View style={styles.settingsRight}>
-                <Text style={styles.settingsValue}>{row.value}</Text>
-                <ChevronRightIcon />
-              </View>
-            </View>
-          ))}
+          <ValueRow
+            label="Reminders"
+            value={remindersEnabled ? "On" : "Off"}
+            onPress={() => savePreferences.mutate({ remindersEnabled: !remindersEnabled })}
+          />
+          <ValueRow
+            label="Voice & Language"
+            value={lang === "hi" ? "Hindi" : "English"}
+            onPress={toggleLanguage}
+          />
+          {/* Light-only by brand (PLAN.md §2) — not a user-editable preference. */}
+          <ValueRow label="Theme" value="Light" />
+          {/* No Privacy-management screen exists yet — informational only. */}
+          <ValueRow label="Privacy" value="Manage" last />
         </Card>
 
         <Pressable onPress={() => signOut()} style={styles.signOut} accessibilityRole="button">
@@ -91,6 +100,39 @@ export default function ProfileScreen() {
         </Pressable>
       </AsyncBoundary>
     </ScreenContainer>
+  );
+}
+
+/**
+ * A settings row with a value on the right. Only shows a chevron (implying
+ * tappability) when `onPress` is actually given — a row with no real
+ * destination/action (Theme, Privacy) stays plainly informational instead of
+ * looking interactive and doing nothing.
+ */
+function ValueRow({
+  label,
+  value,
+  onPress,
+  last,
+}: {
+  label: string;
+  value: string;
+  onPress?: () => void;
+  last?: boolean;
+}) {
+  const Wrapper = onPress ? Pressable : View;
+  return (
+    <Wrapper
+      onPress={onPress}
+      style={[styles.settingsRow, last && { borderBottomWidth: 0 }]}
+      {...(onPress ? { accessibilityRole: "button" as const } : {})}
+    >
+      <Text style={styles.settingsLabel}>{label}</Text>
+      <View style={styles.settingsRight}>
+        <Text style={styles.settingsValue}>{value}</Text>
+        {onPress ? <ChevronRightIcon /> : null}
+      </View>
+    </Wrapper>
   );
 }
 
